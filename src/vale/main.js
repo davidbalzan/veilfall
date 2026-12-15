@@ -9,6 +9,8 @@ import '@fontsource/cinzel/latin-700.css'
 import '@fontsource/alegreya/latin-400.css'
 import '@fontsource/alegreya/latin-500.css'
 import './style.css'
+import { titleScreen } from './title.js'
+import './dialogs.css'
 import { icon } from '../icons.js'
 import { soundscape } from './audio.js'
 import { board } from './board.js'
@@ -42,7 +44,8 @@ function read(name, fallback) {
     return fallback
   }
 }
-let s = storage.load() ?? fresh()
+let saved = storage.load()
+let s = saved ?? fresh()
 const inset = $('#inset')
 inset.onclick = (e) => {
   if (!busy && !dialog.open) world.centerAt(localPoint(e, s.map))
@@ -83,14 +86,19 @@ saveAlert.onclick = () => {
 }
 document.body.append(saveAlert)
 function save() {
+  saved = s
   saveAlert.hidden = storage.write(s)
   saveAlert.title = storage.error
+  savePrefs()
+}
+function savePrefs() {
+  document.body.classList.toggle('still', !prefs.motion)
   try {
     localStorage.setItem(key + '.prefs', JSON.stringify(prefs))
   } catch {}
 }
 function files() {
-  manageCampaign(s, storage, (next) => {
+  manageCampaign(title.open ? saved : s, storage, (next) => {
     trainee = 0
     delete prefs.heardMission
     start(next)
@@ -313,8 +321,10 @@ function panel(title, body, sub = 'Veilfall', locked = false) {
     `<div class="eyebrow">${sub}</div><h2 id="heading">${title}</h2><div class="rule">◆</div>` +
     body
   dialog.dataset.locked = String(locked)
+  dialog.dataset.view = title
+  dialog.classList.toggle('long-form', ['How to play', 'Campaign', 'Victory'].includes(title))
   if (!dialog.open) {
-    world.pause(true)
+    world?.pause(true)
     dialog.showModal()
   }
   dialog.scrollTop = 0
@@ -324,14 +334,16 @@ const row = (a, b) => `<div class="row"><span>${a}</span><span>${b}</span></div>
 function journal() {
   panel(
     mission(s).name,
-    `<p>${mission(s).story}</p>
+    `<div class="chronicle">
+    <div class="chapter"><h3>Objective</h3><strong>${objective(s)}</strong>
+    <p>${mission(s).story}</p>
     ${s.reserve ? '' : option('readStory', !prefs.sound ? 'Sound off in Settings' : audio.speaking ? 'Stop narration' : 'Play narration', 'alt', !prefs.sound)}
-    <div><strong>${objective(s)}</strong></div>
-  <div class="list">${s.units.map((v) => row(v.name + (v.boss ? ' ♛' : ''), v.hp ? v.hp + '/' + v.max + ' HP · ' + v.damage + ' damage' : 'Fallen')).join('')}</div>
-  <h3>The Bell at Reedford</h3><p>${s.reserve ? 'Finish the patrol or retreat to the ferry. Your campaign is safe.' : questText(s)}</p>
-  ${!s.reserve && (s.index < 6 || s.journey?.reedford) ? option('visit', 'Open world', 'alt') : ''}
-  ${option('campaign', 'Campaign', 'alt')} ${option('history', 'Battle log', 'alt')}
-  ${option('close', 'Back to battle', 'primary')}`,
+    <h3>The Bell at Reedford</h3><p>${s.reserve ? 'Finish the patrol or retreat to the ferry. Your campaign is safe.' : questText(s)}</p>
+    ${!s.reserve && (s.index < 6 || s.journey?.reedford) ? option('visit', 'Open world', 'alt') : ''}
+    </div>
+    <div class="list"><h3>Party</h3>${s.units.map((v, i) => (i === 3 ? '<h3>Enemies</h3>' : '') + row((v.ally ? badge(v) : icon(v.boss ? 'Skull' : 'Swords')) + v.name + (v.boss ? ' ♛' : ''), v.hp ? v.hp + '/' + v.max + ' HP · ' + v.damage + ' damage' : 'Fallen')).join('')}</div>
+    <div class="book-actions">${option('campaign', 'Campaign', 'alt')} ${option('history', 'Battle log', 'alt')}
+    ${option('close', 'Back to battle', 'primary')}</div></div>`,
     acts[mission(s).act],
   )
 }
@@ -372,7 +384,7 @@ function rules() {
   <h3>Win the battle</h3><p>End your turn to let enemies move and attack. Complete the objective in your journal or defeat all foes. Tap a golden shrine tile to move onto it. Heroes return at full health each battle. Earn one upgrade after each victory.</p>
   <h3>Explore the world</h3><p>Press M or choose World to travel the campaign road. Tap the terrain or use WASD. Discover ruins to earn two gold each. Resume battle returns you to this turn.</p>
   <h3>Look around</h3><p>Drag to orbit. Zoom with the wheel or pinch. Pan with right drag or tap the minimap. Select the map icon to preview other battlefield layouts. Use the eye to inspect your hero and the compass to reset. Keys 1–5 select actions, H cycles heroes, Tab moves focus, Space ends the turn and Escape cancels targeting.</p></div>
-  ${option('close', 'Back to battle', 'primary')}`,
+  ${option('close', title.open ? 'Main menu' : 'Back to battle', 'primary')}`,
   )
 }
 function mapPanel(layout = { index: s.index, kind: s.map.kind, seed: s.seed }) {
@@ -450,6 +462,15 @@ function sharedMap() {
 window.addEventListener('hashchange', sharedMap)
 
 function settings() {
+  const signs = {
+    sound: 'Volume2',
+    narration: 'BookOpen',
+    ambience: 'Wind',
+    effects: 'Zap',
+    motion: 'Sparkles',
+    low: 'Eye',
+    guide: 'CircleHelp',
+  }
   panel(
     'Settings',
     `${[
@@ -461,17 +482,23 @@ function settings() {
       ['low', 'Lower resolution'],
       ['guide', 'First turn guide'],
     ]
-      .map(([name, label]) =>
-        row(
-          label,
-          `<button class="alt" data-action="${name}" aria-label="${label}" aria-pressed="${prefs[name]}">${prefs[name] ? 'On' : 'Off'}</button>`,
-        ),
+      .map(
+        ([name, label]) =>
+          (name === 'sound' ? '<h3>Audio</h3>' : name === 'motion' ? '<h3>Display &amp; play</h3>' : '') +
+          row(
+            icon(signs[name]) + label,
+            `<button class="alt" data-action="${name}" aria-label="${label}" aria-pressed="${prefs[name]}">${prefs[name] ? 'On' : 'Off'}</button>`,
+          ),
       )
       .join('')}
-    <p>${storage.error || 'Progress saves automatically in this browser.'}</p>
-    ${option('files', 'Campaign files', 'alt')}
-    ${option('retry?', 'Retry battle', 'alt')} ${option('restart?', 'New campaign', 'alt')}
-    ${option('close', 'Resume', 'primary')}
+    ${
+      title.open
+        ? ''
+        : `<p>${storage.error || 'Progress saves automatically in this browser.'}</p>
+    <div class="settings-actions">${option('files', 'Campaign files', 'alt')}
+    ${option('retry?', 'Retry battle', 'alt')} ${option('home', 'Main menu', 'alt')}</div>`
+    }
+    ${option('close', title.open ? 'Done' : 'Resume', 'primary')}
     <small class="audio-credit"><a href="/licenses/assets.txt" target="_blank" rel="noopener">Credits</a> · Audio generated with <a href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">elevenlabs.io</a></small>`,
   )
 }
@@ -611,7 +638,12 @@ function click(pos) {
   hint(target ? 'Target out of reach · Move closer' : 'Choose a reachable, unoccupied tile', 1800)
 }
 function command(key) {
-  if (!key || busy) return
+  if (!key || (busy && !title.open)) return
+  if (key === 'home') return home()
+  if (key === 'prologue') {
+    dialog.close()
+    return title.intro()
+  }
   if (key === 'visit') {
     dialog.close()
     return explore()
@@ -727,14 +759,21 @@ function command(key) {
   }
   if (Object.hasOwn(prefs, key)) {
     prefs[key] = !prefs[key]
-    save()
+    if (title.open) {
+      savePrefs()
+      title.refresh()
+    } else save()
     if (['sound', 'narration', 'ambience', 'effects'].includes(key)) audio.refresh()
-    world.settings(prefs)
-    if (key === 'guide') {
+    if (!title.open) world.settings(prefs)
+    if (!title.open && key === 'guide') {
       guideTurn(s.phase === 'party')
       hint(instruction())
     }
-    return settings()
+    const pos = dialog.scrollTop
+    settings()
+    dialog.querySelector('[data-action="' + key + '"]')?.focus({ preventScroll: true })
+    dialog.scrollTop = pos
+    return
   }
   const commands = {
     journal,
@@ -759,7 +798,7 @@ function command(key) {
 }
 document.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-action]')
-  if (!button || busy) return
+  if (!button || (busy && !title.open)) return
   if (!dialog.open && button.dataset.action !== 'settings') listen()
   if (button.dataset.action !== 'sound') audio.cue('click')
   command(button.dataset.action)
@@ -797,7 +836,7 @@ dialog.oncancel = (e) => {
   if (dialog.dataset.locked === 'true') e.preventDefault()
 }
 dialog.onclose = () => {
-  if (!traveling && !dialog.open) world?.pause(false)
+  if (!title.open && !traveling && !dialog.open) world?.pause(false)
 }
 let leaveTravel,
   traveling = false
@@ -854,6 +893,10 @@ async function explore() {
 }
 async function start(next) {
   busy = true
+  if (title.open) {
+    title.close()
+    world?.pause(false)
+  }
   if (leaveTravel) {
     leaveTravel()
     traveling = false
@@ -896,4 +939,58 @@ async function start(next) {
     $('#recover').onclick = () => manageCampaign(s, storage, () => location.reload())
   }
 }
-start(s)
+document.body.classList.toggle('still', !prefs.motion)
+const title = titleScreen({
+  audio,
+  prefs,
+  rules,
+  settings,
+  files,
+  mute() {
+    prefs.sound = !prefs.sound
+    audio.refresh()
+    savePrefs()
+  },
+  play(next) {
+    if (!next) {
+      trainee = 0
+      next = fresh()
+      if (saved && !storage.error && !storage.write(next, true)) {
+        return panel('Campaign protected', `<p>${storage.error}</p>${option('close', 'Back', 'primary')}`)
+      }
+      prefs.heardMission = 0
+    }
+    start(next)
+  },
+  confirmNew() {
+    panel(
+      'New campaign?',
+      `<p>Starting the first battle will replace your progress at <strong>${mission(s).name}</strong>. You can return to this menu during the introduction to keep playing your current campaign.</p>
+    ${option('prologue', 'Watch introduction', 'primary')}
+    ${option('files', 'Campaign files', 'alt')} ${option('close', 'Cancel', 'alt')}`,
+      'The Hollow Vale',
+    )
+  },
+  credits() {
+    panel(
+      'Credits',
+      `<h3>Veilfall</h3><p>David Balzan</p>
+      <h3>Art &amp; sound</h3><p>3D models by Mint · Materials by Poly Haven<br>Illustrations generated with ImageGen<br>Narration and effects by <a href="https://elevenlabs.io/" target="_blank" rel="noopener">ElevenLabs</a></p>
+      <h3>Built with</h3><p>Three.js · Lucide · Alegreya · Cinzel</p>
+      <a href="/licenses/assets.txt" target="_blank" rel="noopener">Asset credits and licenses</a>
+      ${option('close', 'Main menu', 'primary')}`,
+      'The Hollow Vale',
+    )
+  },
+})
+function home() {
+  busy = true
+  clearTimeout(tipTimer)
+  if (dialog.open) dialog.close()
+  world?.pause(true)
+  audio.landscape(0)
+  title.show(saved)
+}
+// Shared layout links go directly to their non-destructive preview.
+if (location.hash.startsWith('#board=')) start(s)
+else home()

@@ -1,0 +1,438 @@
+/* A nine-slice gold frame keeps the engraved corners at a fixed size. */
+dialog {
+  --vista: url('/art/veilfall.webp');
+  --rim: #d7b379;
+  width: min(94vw, 540px);
+  max-height: 92dvh;
+  border: 1px solid transparent;
+  border-image: url('/ornament.svg') 54 / 36px stretch;
+  padding: 35px 41px 37px;
+  color: #f9f0df;
+  background:
+    linear-gradient(#020a1359, #030b16b8 72px, #0b1925 148px, #0b1824 280px),
+    var(--vista) 70% 26% / cover no-repeat,
+    #0b1824;
+  background-size:
+    100% 100%,
+    100% auto,
+    auto;
+  background-position:
+    top,
+    center -27px,
+    center;
+  background-origin: border-box;
+  background-clip: border-box;
+  box-shadow:
+    inset 0 -18px 70px #010811,
+    0 0 0 2px #030813,
+    0 30px 100px #000c,
+    0 4px 18px #000b;
+  text-shadow: 0 2px 6px #000a;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: radial-gradient(ellipse, #06112452, #010710cc);
+  backdrop-filter: blur(8px) saturate(0.72);
+}
+dialog:is(
+  [data-view='The Fallen Abbey'],
+  [data-view='Victory'],
+  [data-view='The party fell'],
+  [data-view='New campaign?'],
+  #files
+) {
+  --vista: url('/art/abbey-bell.webp');
+}
+dialog#ferry {
+  --vista: url('/art/vale.webp');
+}
+dialog > .eyebrow:first-of-type {
+  position: relative;
+  color: #ffe0a6;
+  letter-spacing: 0.24em;
+  font-size: 12px;
+  padding: 3px 20px 0;
+  text-shadow:
+    0 1px 5px #000,
+    0 0 9px #000;
+}
+dialog h2,
+dialog#ferry h2 {
+  position: relative;
+  font-size: clamp(23px, 3.8vw, 33px);
+  letter-spacing: 0.045em;
+  line-height: 1.16;
+  margin: 9px auto 13px;
+  text-wrap: balance;
+  color: #fff4d8;
+  text-shadow:
+    0 2px 6px #000,
+    0 0 18px #000;
+}
+dialog .rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 10px;
+  color: #ffe4a3;
+  filter: drop-shadow(0 0 5px #ffbf5b75);
+  margin-bottom: 15px;
+}
+dialog .rule:before,
+dialog .rule:after {
+  width: 40%;
+  margin: 0;
+  height: 7px;
+  background:
+    linear-gradient(90deg, transparent, #ae8653 60%, #ffe4a4) center / 100% 1px no-repeat,
+    linear-gradient(90deg, #fbd68b, #ffecb4) right/7px 7px no-repeat;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 7px) 50%,
+    calc(100% - 3.5px) 0,
+    100% 50%,
+    calc(100% - 3.5px) 100%,
+    calc(100% - 7px) 50%,
+    0 100%
+  );
+}
+dialog > button:first-child,
+dialog#files #leave-files {
+  top: 20px;
+  right: 20px;
+  width: 34px;
+  height: 34px;
+  z-index: 2;
+  color: #ffe2a6;
+  border: 1px solid #d5b078ad;
+  background: #091322d9;
+  box-shadow: 0 0 0 3px #03081366;
+}
+dialog > button:first-child svg {
+  width: 17px;
+}
+dialog p {
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.42;
+  text-wrap: pretty;
+  color: #e3e1d8;
+}
+dialog h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f0cb8e;
+  letter-spacing: 0.065em;
+  font-size: 15px;
+}
+dialog h3::after,
+dialog h3::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #d9af6866, transparent);
+}
+dialog h3::before {
+  transform: rotate(180deg);
+}
+dialog .copy h3::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: #f2c275;
+}
+dialog .copy p {
+  margin: 6px 0 18px;
+}
+dialog .copy strong,
+dialog a {
+  color: #f6d69d;
+}
+dialog .row {
+  color: #ebeced;
+  border-bottom: 1px solid #aeb8ba26;
+  padding: 9px 5px;
+  font:
+    500 17px Alegreya,
+    serif;
+}
+dialog .row:last-child {
+  border-bottom: 0;
+}
+dialog .row span:last-child {
+  color: #dac399;
+  text-align: right;
+}
+dialog .row:hover {
+  background: linear-gradient(90deg, transparent, #d8b0730d, transparent);
+}
+dialog .row .icon {
+  margin-right: 12px;
+  color: #eac383;
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+dialog .list .row {
+  padding-block: 5px;
+  font-size: 16px;
+}
+dialog .row img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin-right: 10px;
+  vertical-align: middle;
+  border: 1px solid #d3a55e;
+}
+dialog .alt,
+dialog .perk {
+  background: linear-gradient(#1b2c39, #0a1620);
+  border: 1px solid #b2986d80;
+  color: #f6dfb3;
+  box-shadow: inset 0 0 0 2px #0e1620;
+  font: 600 14px/1.3 var(--title);
+  padding: 11px 15px;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    filter 0.15s;
+}
+dialog .alt:not(:disabled):hover,
+dialog .perk:not(:disabled):hover {
+  border-color: var(--rim);
+  background: linear-gradient(#243b49, #0c1a28);
+}
+dialog .alt + .alt {
+  margin-left: 3px;
+}
+dialog .perk small {
+  text-align: right;
+}
+dialog .primary {
+  position: relative;
+  color: #fff3ce;
+  letter-spacing: 0.09em;
+  font: 700 16px/1.1 var(--title);
+  padding: 16px 27px;
+  margin: 15px 0 4px;
+  background:
+    linear-gradient(180deg, #386261, #17434a 46%, #10313b 55%, #0c252f) padding-box,
+    linear-gradient(108deg, #805634, #ffe4a0, #a4793f, #fff0bc, #947142) border-box;
+  border: 1px solid transparent;
+  box-shadow:
+    inset 0 0 17px #0009,
+    0 4px 14px #0006;
+}
+dialog .primary::before {
+  background:
+    linear-gradient(45deg, #c49144, #fff8c0) left 10px center / 6px 6px no-repeat,
+    linear-gradient(45deg, #c49144, #fff8c0) right 10px center / 6px 6px no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+dialog[data-view='Settings'] .row {
+  padding: 5px 6px;
+}
+dialog .row button[aria-pressed] {
+  background: #080f1a;
+  border-radius: 30px;
+  color: #bbbbbc;
+  position: relative;
+  border-color: #acb6bd56;
+  font-size: 12px;
+  min-width: 76px;
+  height: 32px;
+  padding: 0 8px 0 28px;
+  box-shadow: inset 0 1px 6px #0008;
+}
+dialog .row button[aria-pressed]::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 8px;
+  top: 7px;
+  background: linear-gradient(135deg, #efebdd, #7a7f80);
+  border: 1px solid #b2b4a9;
+  transform: rotate(45deg);
+  box-shadow: inset 0 0 0 2px #293233;
+  transition: left 0.2s;
+}
+dialog .row button[aria-pressed='true'] {
+  color: #fff3d3;
+  background: #17424a;
+  border-color: #cba566;
+  padding: 0 28px 0 8px;
+}
+dialog .row button[aria-pressed='true']::before {
+  left: 50px;
+  background: linear-gradient(135deg, #fff1ad, #d1a353);
+  border-color: #ffe6a5;
+  box-shadow:
+    inset 0 0 0 2px #705537,
+    0 0 11px #ffd4716b;
+}
+dialog .settings-actions {
+  display: flex;
+  gap: 6px;
+}
+dialog .settings-actions button {
+  margin: 0;
+  flex: 1;
+  padding: 9px 5px;
+  font-size: 13px;
+}
+dialog .audio-credit {
+  font-size: 13px;
+  text-align: center;
+  margin-top: 12px;
+}
+dialog[data-view='Settings'] h3 {
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  margin: 12px 0 5px;
+}
+dialog.long-form {
+  width: min(94vw, 620px);
+}
+dialog#files #current-file,
+dialog#files #incoming {
+  background: linear-gradient(110deg, #14343e7a, #0a131fc9);
+  font-size: 16px;
+  line-height: 1.5;
+  border-inline: none;
+  border-block: 1px solid #d4b37955;
+}
+dialog#files #import {
+  min-width: 50%;
+}
+dialog#ferry #routes .alt {
+  margin: 6px 0;
+}
+dialog#ferry .risk {
+  background: #230f0b52;
+  padding: 12px;
+  border-block: 1px solid #b5846366;
+  font-size: 16px;
+}
+dialog#ferry .copy p {
+  font-style: italic;
+  line-height: 1.5;
+}
+@media (max-width: 600px), (max-height: 620px) {
+  dialog {
+    border-image-width: 27px;
+    padding: 30px 26px;
+    max-height: 94dvh;
+  }
+  dialog > button:first-child,
+  dialog#files #leave-files {
+    top: 15px;
+    right: 15px;
+    width: 32px;
+    height: 32px;
+  }
+  dialog h2,
+  dialog#ferry h2 {
+    margin: 9px 0;
+    font-size: 23px;
+  }
+  dialog > .eyebrow:first-of-type {
+    font-size: 10px;
+  }
+  dialog .row {
+    font-size: 15px;
+  }
+  dialog .row .icon {
+    margin-right: 7px;
+  }
+  dialog .settings-actions button {
+    font-size: 11px;
+  }
+  dialog .alt {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  dialog .list .row {
+    font-size: 14px;
+  }
+  dialog .list .row img {
+    width: 23px;
+    height: 23px;
+    margin-right: 5px;
+  }
+  dialog .primary {
+    font-size: 14px;
+  }
+  dialog .audio-credit {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) dialog[open] {
+    animation: arrive 0.24s ease-out;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}
+dialog:has(.chronicle) {
+  width: min(94vw, 850px);
+}
+.chronicle .list {
+  margin: 0;
+}
+.chronicle .chapter p {
+  font-size: 17px;
+}
+.chronicle h3 {
+  margin: 12px 0;
+}
+.chronicle .chapter button {
+  margin: 0 0 6px;
+}
+.chronicle .book-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 18px;
+}
+dialog .chronicle .book-actions button {
+  margin: 0;
+}
+.chronicle .book-actions .primary {
+  grid-column: span 2;
+}
+@media (min-width: 805px) {
+  .chronicle {
+    display: grid;
+    grid-template-columns: 1fr 1.13fr;
+    column-gap: 32px;
+  }
+  .chronicle .book-actions {
+    grid-column: span 2;
+    grid-template-columns: 1fr 1fr 1.5fr;
+    gap: 13px;
+  }
+  .chronicle .book-actions .primary {
+    grid-column: auto;
+  }
+  .chronicle .list {
+    border-left: 1px solid #d5ab6745;
+    padding-left: 22px;
+  }
+  .chronicle .chapter p {
+    line-height: 1.28;
+  }
+  .chronicle .chapter button {
+    font-size: 13px;
+    padding: 8px 18px;
+  }
+}

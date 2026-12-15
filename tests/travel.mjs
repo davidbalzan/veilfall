@@ -29,6 +29,7 @@ try {
   const state = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key)
   const ready = () => page.waitForSelector('body.ready.roaming #roam[data-chunks="25"] #seek')
   await page.goto(server.resolvedUrls.local[0])
+  await page.locator('[data-menu=resume]').click()
   await page.locator('body.ready [data-action=explore]').click()
   await ready()
   await page.screenshot({ path: 'test-results/travel.png' })
@@ -46,6 +47,7 @@ try {
   assert.deepEqual(after.units, initial.units)
   console.log('Region crossing and discovery passed')
   await page.reload()
+  await page.locator('[data-menu=resume]').click()
   await ready()
   assert.deepEqual((await state()).journey, after.journey)
   await page.setViewportSize({ width: 390, height: 844 })
@@ -72,6 +74,7 @@ try {
     victory,
   })
   await page.reload()
+  await page.locator('[data-menu=resume]').click()
   await page.locator('[data-action=learn-power]').click()
   await ready()
   const next = await state()

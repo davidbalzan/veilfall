@@ -1,5 +1,12 @@
 # Veilfall releases
 
+## 0.4.0 · 15 December 2026 · The Fallen Abbey
+
+- Added an illustrated main menu with Continue, New Campaign, Load Campaign, How to Play, settings, credits and mute.
+- New campaigns open with a skippable narrated scene and a party introduction. Returning players can resume directly. The current save is preserved until entering the new battle.
+- Updated dialog frames, headers, settings controls, journal, quest panels and file management across the 3D game.
+- Retained campaign format 1 and terrain generator 1.
+
 ## 0.3.0 · 15 December 2026 · Playtest build
 
 - Travel to Reedford during the Hollow Vale. Challenge the wandering watch between battles or follow the lanterns to a hidden ferry. The journal and village remember the outcome.

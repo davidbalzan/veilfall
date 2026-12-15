@@ -47,3 +47,7 @@ Three.js renders the 3D scene. The interface uses Lucide icons with Cinzel and A
 Generated with [ElevenLabs](https://elevenlabs.io/) on 15 December 2026. The 18 chapter recordings in `public/audio` use the corresponding mission stories from `src/vale/campaign.js`, voice George (JBFqnCBsd6RMkjVDRZzb) and Eleven Multilingual v2. The remaining 12 files use Eleven Sound Effects v2. Three loop continuously for the Vale, March and Cinders. Nine play for interactions, movement, combat, discoveries and battle outcomes.
 
 These recordings are separate from the CC0 model and texture collections. Keep the attribution and verify audio rights before any commercial reuse or open-source redistribution. See [ElevenLabs licensing guidance](https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends).
+
+## Title and introduction
+
+The original title scene and Fallen Abbey illustration in `public/art/veilfall.webp` and `public/art/abbey-bell.webp` were generated with ImageGen on 15 December 2026. The interface adds the title lettering, crest, menu frame and particles separately. The dialog corners use the project's vector artwork in `public/ornament.svg`. The hero portraits come from the campaign models listed above. The opening reuses the first chapter recording.

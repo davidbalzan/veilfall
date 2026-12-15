@@ -25,6 +25,8 @@ try {
       bytes += encodedDataLength
     })
     await page.goto(server.resolvedUrls.local[0], { waitUntil: 'domcontentloaded', timeout: 90000 })
+    await page.locator('[data-menu=new]').click()
+    await page.locator('[data-menu=begin]').click()
     await page.waitForSelector('body.ready #actions .ability:enabled', { timeout: 90000 })
     if (!i)
       console.log(

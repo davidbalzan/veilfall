@@ -22,6 +22,8 @@ try {
     if (!localStorage.getItem(k)) localStorage.setItem(k, '{bad')
   }, key)
   await page.goto(server.resolvedUrls.local[0])
+  await page.locator('[data-menu=new]').click()
+  await page.locator('[data-menu=begin]').click()
   await load()
   await page.locator('#save-alert').click()
   assert.equal(await current(), '{bad')
@@ -58,6 +60,7 @@ try {
     }
   })
   await page.reload()
+  await page.locator('[data-menu=resume]').click()
   await page.locator('#recover').click()
   const recovery = page.waitForEvent('download')
   await page.locator('#export').click()

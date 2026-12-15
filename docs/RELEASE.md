@@ -1,4 +1,4 @@
-# Veilfall 0.3.0 playtest release
+# Veilfall 0.4.0 playtest release
 
 ## Running or hosting
 
@@ -11,17 +11,17 @@ The 3D campaign requires WebGL 2. Prefer hardware acceleration. Software renderi
 ## Release checks
 
 1. Install the browsers with `npx playwright install chromium webkit`. Run `npm run verify`. To run 3D tests on an installed Chrome use `VEILFALL_CHROME=1 npm run verify`. Inspect captures in test-results, including the small-screen guide, forecast, file preview and village.
-2. Run `VEILFALL_CHROME=1 npm run test:startup` with other workloads quiet. Compare five fresh visits at 1280 × 800, 20 Mbps and 80 ms latency. The script counts bytes for completed network requests through the first enabled action, then confirms that Move opens the target picker. Additional scenery, material detail, audio and world travel bring later downloads.
+2. Run `VEILFALL_CHROME=1 npm run test:startup` with other workloads quiet. Compare five fresh visits at 1280 × 800, 20 Mbps and 80 ms latency. The script selects New Campaign and skips the introduction. It counts bytes for completed network requests through the first enabled action, then confirms that Move opens the target picker. Additional scenery, material detail, audio and world travel bring later downloads.
 3. Build from the source ZIP in a clean directory. Compare every production file including licenses/assets.txt and the audio clips. Check for unwanted private files or credentials. Verify the archive checksums with `shasum -a 256 -c SHA256SUMS` from the package directory.
 4. Test with a disposable browser profile. Move, reload, enter World, return, export, preview and cancel an import. Verify the deployed entry point, audio and credits. Record the deployment ID and keep the last compatible build.
 
 ## Rollback rehearsal
 
-0.3 uses save format 1 and terrain generator 1. Its reader accepts compatible legacy files. Older versions do not understand a suspended quest. Preserve the current version and ask players to export before moving between versions.
+0.4 and 0.3 use save format 1 and terrain generator 1. The reader accepts compatible legacy files. Older versions do not understand a suspended quest. Preserve the current version and ask players to export before moving between versions.
 
-For a 0.2 fallback, build a **separate copy** of the previous source with its storage key in src/vale/main.js changed from `veilfall.abbey.1` to `veilfall.rollback.02`. Keep that version visibly identified as temporary. In the 0.3 source tree, build and run `VEILFALL_CHROME=1 node tests/rollback.mjs /absolute/path/to/isolated-old/dist`. The rehearsal opens the fallback at the same local origin as a saved 0.3 patrol, verifies byte-for-byte preservation, then restores 0.3 and verifies both battles.
+For a 0.2 fallback, build a **separate copy** of the previous source with its storage key in src/vale/main.js changed from `veilfall.abbey.1` to `veilfall.rollback.02`. Keep that version visibly identified as temporary. In the current source tree, build and run `VEILFALL_CHROME=1 node tests/rollback.mjs /absolute/path/to/isolated-old/dist`. The rehearsal opens the fallback at the same local origin as a saved patrol, verifies byte-for-byte preservation, then restores the current version and verifies both battles.
 
-If a rollback is required, restore the compatible or isolated build as a unit. Announce that the fallback uses separate progress. Keep the 0.3 save untouched. Restore the corrected version, check the patrol and confirm the exact party state after retreat. Never clear browser storage as a recovery measure.
+If a rollback is required, restore the compatible or isolated build as a unit. Announce that the fallback uses separate progress. Keep the current save untouched. Restore the corrected version, check the patrol and confirm the exact party state after retreat. Never clear browser storage as a recovery measure.
 
 ## Privacy and release decisions
 
@@ -31,6 +31,6 @@ This is a private source package and a hosted playtest. No project-wide license 
 
 ## Evidence and limits
 
-The desktop cold-load run on an Apple M3 Pro using Chrome and Metal recorded 11.382, 10.632, 10.834, 11.464 and 11.810 seconds. The median visit transferred 18,498,471 bytes through readiness. An earlier build blocking on material detail and distant architecture took 15.748 seconds at the median. These are local preview measurements under simulated network conditions. They do not predict every hosted visit.
+The 0.3 desktop cold-load run on an Apple M3 Pro using Chrome and Metal recorded 11.382, 10.632, 10.834, 11.464 and 11.810 seconds. The median visit transferred 18,498,471 bytes through readiness. An earlier build blocking on material detail and distant architecture took 15.748 seconds at the median. These are local preview measurements under simulated network conditions. They do not predict every hosted visit.
 
 The automated rules checks include two 18-battle simulations and all 11 rigs. Browser coverage includes Chrome for the 3D game and Playwright Chromium and WebKit for Classic. Resizing a browser cannot qualify a physical phone. Outstanding checks include the five-minute frame and memory route on reference devices, 3D Safari and Firefox testing, independent self-hosting and encounter creation, and human playthroughs. Use [the playtest sheet](PLAYTEST.md) to record results.

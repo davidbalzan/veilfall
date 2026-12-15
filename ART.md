@@ -39,3 +39,9 @@ MIDDLE RIGHT: Within the stone room of a ruined watchtower in warm candlelight a
 BOTTOM LEFT: A treacherous winding stone path up the side of a mountain towards a distant gothic citadel through a storm of glowing orange embers and jagged flaming fissures. 
 BOTTOM RIGHT: A huge majestic dark scaled dragon with outstretched wings guarding a roaring orange magical portal at the entrance of a gothic ruined cathedral, embers flying. 
 Keep all six illustrated scenes entirely separate, evenly sized, stacked three rows of two. No framing.
+
+## Campaign opening · 15 December 2026
+
+- `public/art/veilfall.webp` is the menu backdrop. The composition leaves room on the left for the crest and lettering, with the ranger on the right overlooking the abbey.
+- `public/art/abbey-bell.webp` shows the party at the entrance to the ruined abbey. A centered bell and grouped silhouettes allow a narrow portrait crop.
+- Both pieces were generated with ImageGen for this project and encoded locally as WebP. The interface, gold frame, particles and portrait layout are separate from the images.

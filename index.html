@@ -6,9 +6,16 @@
     <meta name="theme-color" content="#071219" />
     <title>Veilfall · The Hollow Vale</title>
     <meta name="description" content="Lead three heroes through a 3D fantasy tabletop campaign. Narration and sound effects generated with elevenlabs.io." />
+    <link rel="preload" href="/art/veilfall.webp" as="image" />
+    <link rel="preload" href="/ornament.svg" as="image" />
     <link rel="icon" href="/crest.svg" />
   </head>
   <body>
+    <section id="welcome" aria-label="Veilfall" hidden>
+      <div class="embers" aria-hidden="true"></div>
+      <div class="screen"></div>
+      <button id="title-sound" data-menu="mute" aria-label="Mute sound"></button>
+    </section>
     <main>
       <canvas
         aria-label="Three-dimensional tactical board. Drag to orbit, scroll to zoom, right drag to pan."

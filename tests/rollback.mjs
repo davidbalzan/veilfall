@@ -34,6 +34,7 @@ try {
   await server.close()
   server = await serve('dist')
   await page.goto(url)
+  await page.locator('[data-menu=resume]').click()
   await page.waitForSelector('body.ready [data-action="retreat?"]')
   assert.deepEqual(decode(await read(key)), patrol)
   console.log('Same-origin rollback and return preserved the patrol and suspended campaign')

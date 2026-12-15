@@ -39,8 +39,21 @@ export function manageCampaign(state, store, replace) {
   const phase = { party: 'Your turn', enemy: 'Enemy turn', won: 'Victory', lost: 'Defeat' }
   const summary = (s) =>
     `${mission(s).name} · Round ${s.round} · ${phase[s.phase]}\n${s.wins} victories · ${s.gold} gold · ${(s.reserve ?? s).journey?.found.length ?? 0} ruins\nBattle seed ${s.seed} · Generator ${generator}${(s.reserve ?? s).journey ? '\nWorld seed ' + (s.reserve ?? s).journey.seed : ''}`
-  el('current-file').textContent = summary(state)
-  el('file-status').textContent = store.error || 'Saved on this site in this browser.'
+  if (!state) {
+    el('file-heading').textContent = 'Load campaign'
+    el('current-file').hidden = true
+    el('export').hidden = true
+    el('export').nextElementSibling.hidden = true
+    el('import').className = 'primary'
+    el('replacement').querySelector('h3').textContent = 'Resume this campaign?'
+    el('replacement').querySelector('p').hidden = store.original === null
+    el('confirm-import').textContent = 'Load and resume'
+  } else el('current-file').textContent = summary(state)
+  el('file-status').textContent =
+    store.error ||
+    (state
+      ? 'Saved on this site in this browser.'
+      : 'Choose a Veilfall JSON file to resume your adventure on this device.')
   el('leave-files').onclick = () => panel.close()
   el('export').onclick = () =>
     download(encode(state), 'veilfall-battle-' + (state.index + 1) + '-round-' + state.round)

@@ -1,4 +1,4 @@
-# Veilfall · 0.3.0
+# Veilfall · 0.4.0
 
 A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three heroes cross the Hollow Vale, the White March, and the Cinder Throne in 18 battles. All 3D models, materials, lights, fonts and effects run locally.
 
@@ -8,7 +8,14 @@ A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three her
 
 ## Start
 
-Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open the local address Vite prints. The default page enters the first battle. The earlier illustrated prototype lives at [classic.html](./classic.html) and keeps a separate save.
+Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open the local address Vite prints. The default page opens the title menu. The earlier illustrated prototype lives at [classic.html](./classic.html) and keeps a separate save.
+
+## Title menu
+
+- Select **New Campaign** for the narrated opening at the Fallen Abbey. Choose **Meet the party** to learn the heroes’ skills or **Skip intro** to go straight to battle. Escape returns to the title before entering the battle.
+- **Continue** resumes your local battle, journey or patrol. **Load Campaign** opens file import and backup recovery. The save stays intact when you leave a new introduction before entering battle.
+- Use the arrow keys and Enter, Tab through the controls, or tap an option. The speaker at the bottom right mutes all sound. **Settings → Main menu** returns from a battle. The game remembers committed actions and travel progress.
+- Shared battlefield links open the preview directly when the saved mission allows it.
 
 ## Play
 
@@ -19,7 +26,7 @@ Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open t
 - Aelira can hit a cluster with Starfall. Garran can rush and stun an enemy. Lyra can heal the group around a friendly target. Skills recharge in three rounds.
 - End your turn to let opponents act. Win by clearing the board or completing the objective. Land on both gold shrines for a seals mission. On a hold mission, occupy the central rune at the end of three rounds. In a hunt, defeating the crowned enemy wins immediately.
 - Upgrade a hero between battles. The party also gains health over the campaign. Spend 30 gold for another potion at the start of every future battle.
-- The journal shows story, stats, the battle log and campaign progress. The settings menu controls sound, motion, resolution, retries and resets. The game saves locally for the current browser and site.
+- The journal shows story, stats, the battle log and campaign progress. The settings menu controls sound, motion, resolution, retries and access to the main menu. The game saves locally for the current browser and site.
 
 ## Keep your progress
 
@@ -29,7 +36,7 @@ Open **Settings → Campaign files**, or **Saves** while travelling. Export a JS
 
 ## Audio
 
-The first battle input starts the region ambience and a spoken introduction for the current mission. Open **Settings** first to mute before playing. **All sound**, **Auto narration**, **Ambience** and **Sound effects** are saved in this browser. The journal includes the full text and a play or stop button for the current introduction. World mode has its own button for the same master mute.
+The new campaign introduction plays the opening narration. On later missions the first battle input starts any unheard introduction. Open **Settings** first to mute before playing. **All sound**, **Auto narration**, **Ambience** and **Sound effects** are saved in this browser. The journal includes the full text and a play or stop button for the current introduction. World mode has its own button for the same master mute.
 
 The 3D campaign loads prerecorded MP3s from this site. Playing, testing, building and hosting require no ElevenLabs credentials. Classic retains its synthesized audio.
 
@@ -74,6 +81,7 @@ Use the eye icon to watch a selected hero up close. **Settings → Animations** 
 - `npm test` checks 3,888 generated battlefields, camera picking and terrain on 54 landscapes, all 11 character rigs, two full campaigns, save migration and combat rules. Install Chromium with `npx playwright install chromium` for `npm run test:browser`, which exercises the production game with software WebGL. It uses saved battle fixtures to check transitions and late encounters. The classic mode has separate browser checks with `npm run test:classic`.
 - `npm run test:travel` exercises region crossings, exploration rewards, reloads, mobile resizing, keyboard travel, return to combat and optional travel after a victory in Chromium.
 - `npm run test:audio` exercises audio playback, narration controls, saved preferences and world mute in Chromium.
+- `npm run test:menu` exercises the opening, keyboard controls, settings, narration, returning to the title and continuing a save.
 - `npm run test:files` and `npm run test:quest` isolate the save and Reedford browser checks. Set `VEILFALL_CHROME=1` to run the 3D suites on installed Google Chrome with GPU acceleration. The default uses Playwright Chromium with software WebGL support.
 - `npm run check:encounter` checks Reedford against 160 generated layouts. See [Contributing](CONTRIBUTING.md) to try a different encounter.
 - [World generation](src/vale/expanse.js) defines the landscape, sites and active window. [Regions](src/vale/regions.js) creates and disposes terrain and scenery. [Travel](src/vale/travel.js) handles overland controls, camera, map and party.

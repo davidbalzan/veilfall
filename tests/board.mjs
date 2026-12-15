@@ -32,6 +32,7 @@ try {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(initial))
   }, fresh(0))
   await page.goto(server.resolvedUrls.local[0])
+  await page.locator('[data-menu=resume]').click()
   await ready()
   await capture('abbey')
   const opening = await state()
@@ -40,6 +41,7 @@ try {
   await page.keyboard.press('g')
   assert.ok(await guide.isHidden())
   await page.reload()
+  await page.locator('[data-menu=resume]').click()
   await ready()
   assert.ok(await guide.isHidden())
   await click('settings')
@@ -130,6 +132,7 @@ try {
   const seed = async (s) => {
     await page.evaluate((s) => localStorage.setItem('veilfall.abbey.1', JSON.stringify(s)), s)
     await page.reload()
+    await page.locator('[data-menu=resume]').click()
     await ready()
   }
   const win = deploy({ ...fresh(0), index: 5 })

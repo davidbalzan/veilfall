@@ -35,6 +35,7 @@ try {
     { key, raw: encode(initial) },
   )
   await page.goto(server?.resolvedUrls.local[0] ?? 'https://veilfall.davidbalzan.com/')
+  await page.locator('[data-menu=resume]').click()
   await road()
   await page.screenshot({ path: 'test-results/reedford.png' })
   await page.keyboard.press('r')
@@ -46,6 +47,7 @@ try {
   assert.ok(patrol.reserve)
   assert.equal(patrol.reserve.index, 1)
   await page.reload()
+  await page.locator('[data-menu=resume]').click()
   await page.waitForSelector('body.ready:not(.roaming) [data-action="retreat?"]')
   assert.deepEqual(await save(), patrol)
   await page.locator('[data-action="retreat?"]').click()
