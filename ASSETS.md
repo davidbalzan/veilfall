@@ -55,3 +55,5 @@ The original title scene and Fallen Abbey illustration in `public/art/veilfall.w
 The GitHub repository link uses [the mark-github icon from GitHub Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg). The MIT license notice is included in `public/licenses/octicons.txt`.
 
 The battle header uses `public/art/vale-banner.webp`, a cloth interpretation of the Veilfall crest generated with ImageGen from an in-game screenshot and encoded as WebP. The main menu keeps the original vector emblem.
+
+The social preview in `public/art/veilfall-og.jpg` was generated with ImageGen from the Veilfall welcome screen and encoded as a 1200 × 630 JPEG.
