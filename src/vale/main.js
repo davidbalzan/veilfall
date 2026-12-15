@@ -67,11 +67,24 @@ const prefs = {
   low: innerWidth < 720,
 }
 const preferences = read(key + '.prefs', {})
-for (const name of ['miniature', 'motion', 'sound', 'low', 'guide', 'narration', 'ambience', 'effects'])
+for (const name of [
+  'miniature',
+  'motion',
+  'sound',
+  'music',
+  'travelMusic',
+  'low',
+  'guide',
+  'narration',
+  'ambience',
+  'effects',
+])
   if (typeof preferences[name] === 'boolean') prefs[name] = preferences[name]
 if (Number.isInteger(preferences.heardMission)) prefs.heardMission = preferences.heardMission
 prefs.guide ??= true
 prefs.narration ??= true
+prefs.music ??= true
+prefs.travelMusic ??= true
 prefs.ambience ??= true
 prefs.effects ??= true
 let busy = true,
@@ -473,6 +486,8 @@ function settings() {
   const signs = {
     sound: 'Volume2',
     narration: 'BookOpen',
+    music: 'Volume2',
+    travelMusic: 'Volume2',
     ambience: 'Wind',
     effects: 'Zap',
     motion: 'Sparkles',
@@ -485,6 +500,8 @@ function settings() {
     `${[
       ['sound', 'All sound'],
       ['narration', 'Auto narration'],
+      ...(audio.hasTheme ? [['music', 'Title music']] : []),
+      ...(audio.hasValeTheme ? [['travelMusic', 'Travel music']] : []),
       ['ambience', 'Ambience'],
       ['effects', 'Sound effects'],
       ['motion', 'Animations'],
@@ -509,7 +526,7 @@ function settings() {
     ${option('retry?', 'Retry battle', 'alt')} ${option('home', 'Main menu', 'alt')}</div>`
     }
     ${option('close', title.open ? 'Done' : 'Resume', 'primary')}
-    <small class="audio-credit"><a href="/licenses/assets.txt" target="_blank" rel="noopener">Credits</a> · Audio generated with <a href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">elevenlabs.io</a></small>`,
+    <small class="audio-credit"><a href="/licenses/assets.txt" target="_blank" rel="noopener">Credits</a> · Narration and effects by <a href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">elevenlabs.io</a></small>`,
   )
 }
 function finish() {
@@ -788,10 +805,10 @@ function command(key) {
     prefs[key] = !prefs[key]
     if (title.open) {
       savePrefs()
-      title.refresh()
     } else save()
-    if (['sound', 'narration', 'ambience', 'effects'].includes(key)) audio.refresh()
-    if (!title.open) world.settings(prefs)
+    if (['sound', 'music', 'travelMusic', 'narration', 'ambience', 'effects'].includes(key)) audio.refresh()
+    if (title.open) title.refresh()
+    else world.settings(prefs)
     if (!title.open && key === 'guide') {
       guideTurn(s.phase === 'party')
       hint(instruction())
@@ -975,6 +992,11 @@ const title = titleScreen({
   rules,
   settings,
   files,
+  music() {
+    prefs.music = !prefs.music
+    audio.refresh()
+    savePrefs()
+  },
   mute() {
     prefs.sound = !prefs.sound
     audio.refresh()
@@ -1005,6 +1027,8 @@ const title = titleScreen({
       'Credits',
       `<h3>Veilfall</h3><p>David Balzan</p>
       <h3>Art &amp; sound</h3><p>3D models by Mint · Materials by Poly Haven<br>Illustrations generated with ImageGen<br>Narration and effects by <a href="https://elevenlabs.io/" target="_blank" rel="noopener">ElevenLabs</a></p>
+      ${audio.hasTheme ? '<h3>Main theme</h3><p>Those We Have Forgotten · Suno</p>' : ''}
+      ${audio.hasValeTheme ? '<h3>Exploration theme</h3><p>The Hollow Vale · Suno</p>' : ''}
       <h3>Built with</h3><p>Three.js · Lucide · Alegreya · Cinzel</p>
       <a href="/licenses/assets.txt" target="_blank" rel="noopener">Asset credits and licenses</a>
       ${option('close', 'Main menu', 'primary')}`,

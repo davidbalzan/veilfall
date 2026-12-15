@@ -375,7 +375,7 @@ export async function travel({
   function updateHud(now, sites) {
     lastHud = now
     const act = Math.round(land.climate(j.x, j.z))
-    audio.landscape(act)
+    audio.landscape(act, true)
     $('.travel-title h1').textContent = acts[act]
     $('#travel-pos').textContent =
       Math.round(Math.abs(j.x)) +

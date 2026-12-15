@@ -1,8 +1,10 @@
-# Veilfall 0.5.1 playtest release
+# Veilfall 0.5.2 playtest release
 
 ## Running or hosting
 
 For source builds, use Node.js 26 (tested with 26.14.0), run `npm ci`, then `npm run build` and `npm run preview`. For a static package, unpack the web ZIP and run an HTTP server from the directory containing index.html. For example, use `python3 -m http.server 8080 --bind 127.0.0.1` and open http://127.0.0.1:8080/.
+
+The hosted release uses `npm run build:score` with the two approved MP3s in `.work/score/main-theme.mp3` and `.work/score/hollow-vale.mp3`. This copies both tracks to public URLs in the build. Run `VEILFALL_CHROME=1 node tests/score.mjs` to check playback before deploying. Keep the masters outside the project. The default `npm run build` needs neither recording and omits the music controls.
 
 Serve the complete directory at the origin root with correct JavaScript, CSS, font and MP3 types. Use HTTPS for public play. Paths under a subdirectory and direct file opening are unsupported. Deploy atomically and revalidate HTML and assets without content hashes. Keep previous hashed JS and CSS available for active sessions where possible. Retain the licenses directory. No API credentials, database or audio generation service is required.
 

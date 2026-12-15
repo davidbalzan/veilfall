@@ -1,5 +1,10 @@
 # Veilfall releases
 
+## 0.5.2 · 15 December 2026 · Music of the Vale
+
+- The hosted game plays *Those We Have Forgotten* at the title screen and *The Hollow Vale* during exploration in the Vale.
+- Each theme has its own setting. Music softens during narration and fades away when you enter battle.
+
 ## 0.5.1 · 15 December 2026 · The dice reveal
 
 - Each attack now waits for its dice to roll, glow and lift from the map. A close-up shows the result for 2.2 seconds. Multi-target attacks show all results together.

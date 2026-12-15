@@ -28,7 +28,18 @@ const frame = `<svg class="filigree" viewBox="0 0 420 68" preserveAspectRatio="n
 <path d="M15 34l5-3 5 3-5 3ZM68 6l12-2 14 2-14 2ZM68 62l12-2 14 2-14 2Z" fill="currentColor"/></g></defs>
 <use href="#tip"/><use href="#tip" transform="translate(420 0) scale(-1 1)"/></svg>`
 
-export function titleScreen({ audio, prefs, play, settings, files, rules, credits, confirmNew, mute }) {
+export function titleScreen({
+  audio,
+  prefs,
+  play,
+  settings,
+  files,
+  rules,
+  credits,
+  confirmNew,
+  mute,
+  music,
+}) {
   const title = document.querySelector('#welcome')
   const main = document.querySelector('main')
   const screen = title.querySelector('.screen')
@@ -45,12 +56,19 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
     sound.setAttribute('aria-label', prefs.sound ? 'Mute sound' : 'Enable sound')
     sound.title = sound.getAttribute('aria-label')
     title.classList.toggle('still', !prefs.motion)
+    const theme = screen.querySelector('[data-menu=music]')
+    if (theme) {
+      theme.disabled = !prefs.sound
+      theme.textContent = audio.themePlaying ? 'Pause theme' : 'Play theme'
+      theme.title = prefs.sound ? 'Those We Have Forgotten' : 'Enable sound first'
+    }
   }
   function change(name, html) {
     stage = title.dataset.stage = name
     screen.innerHTML = html
     screen.querySelector('[data-focus]')?.focus({ preventScroll: true })
     screen.scrollTop = 0
+    refresh()
   }
   function menu() {
     audio.stopVoice()
@@ -84,6 +102,7 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
         )
         .join('')}
       </div></div>
+      ${audio.hasTheme ? '<button class="theme-control" data-menu="music">Play theme</button>' : ''}
       <div class="edition">
         <a class="repository" href="https://github.com/davidbalzan/veilfall" target="_blank" rel="noopener noreferrer"
           title="View Veilfall on GitHub" aria-label="View Veilfall on GitHub (opens in a new tab)"></a>
@@ -135,19 +154,23 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
     party,
     back: menu,
     begin: () => play(null),
-    mute: () => {
-      mute()
-      refresh()
+    music: () => {
+      if (audio.themePlaying || !prefs.music) music()
+      else audio.unlock()
     },
+    mute,
   }
   title.onclick = (e) => {
     const action = e.target.closest('button')?.dataset.menu
     if (!action) return
-    if (!['mute', 'settings'].includes(action)) {
+    // Continuing directly into the game should skip the title track download.
+    if (action === 'resume') audio.titleMusic(false)
+    if (!['mute', 'settings', 'music'].includes(action)) {
       audio.unlock()
       audio.cue('click')
     }
     actions[action]()
+    if (!title.hidden) refresh()
   }
   document.addEventListener('keydown', (e) => {
     if (title.hidden || document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return
@@ -170,13 +193,14 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
     },
     show(state) {
       saved = state
+      audio.titleMusic(true)
       title.hidden = false
       main.inert = true
       document.body.classList.add('at-title')
-      refresh()
       menu()
     },
     close() {
+      audio.titleMusic(false)
       title.hidden = true
       main.inert = false
       screen.replaceChildren()

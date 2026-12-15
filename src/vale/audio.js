@@ -15,6 +15,9 @@ const levels = {
   loss: 0.86,
 }
 const regions = ['vale', 'march', 'cinders']
+// Music is optional. The source distribution builds without the recordings.
+const themeUrl = import.meta.env.VITE_TITLE_THEME
+const valeUrl = import.meta.env.VITE_VALE_THEME
 
 export function soundscape(prefs, onVoice) {
   let context,
@@ -24,6 +27,10 @@ export function soundscape(prefs, onVoice) {
     region,
     warmed = false,
     lastStep = -Infinity
+  let atTitle = false,
+    traveling = false
+  const titleTrack = musicTrack(themeUrl, 0.62)
+  const valeTrack = musicTrack(valeUrl, 0.45)
   const files = new Map()
   const playing = new Set()
 
@@ -61,11 +68,60 @@ export function soundscape(prefs, onVoice) {
     out.gain.setTargetAtTime(0, now, seconds / 4)
     out.source.stop(now + seconds)
   }
+  function musicTrack(url, volume) {
+    let stream,
+      gain,
+      timer,
+      target = 0
+    function update(inScene, enabled) {
+      if (!url || !context) return
+      const audible = enabled && prefs.sound
+      const level = inScene && audible ? (voice ? 0.105 : volume) : 0
+      if (level === target && (!level || !stream.paused)) return
+      target = level
+      clearTimeout(timer)
+      if (!stream) {
+        stream = new Audio(url)
+        stream.loop = true
+        const node = context.createGain()
+        gain = node.gain
+        gain.value = 0
+        context.createMediaElementSource(stream).connect(node).connect(mix)
+      }
+      const now = context.currentTime
+      gain.cancelScheduledValues(now)
+      if (level) {
+        if (stream.paused) stream.play().catch(() => {})
+        gain.setTargetAtTime(level, now, voice ? 0.075 : 0.35)
+      } else {
+        const seconds = audible ? 1.4 : 0.12
+        gain.setTargetAtTime(0, now, seconds / 6)
+        timer = setTimeout(() => stream.pause(), seconds * 1000)
+      }
+    }
+    return {
+      update,
+      get playing() {
+        return target > 0 && !stream.paused
+      },
+    }
+  }
+  function score() {
+    titleTrack.update(atTitle, prefs.music)
+    valeTrack.update(!atTitle && traveling && region === 0, prefs.travelMusic)
+  }
+  function titleMusic(show) {
+    atTitle = show
+    score()
+  }
   function balance() {
+    score()
     if (bed?.gain) bed.gain.setTargetAtTime(levels[bed.name] * (voice ? 0.4 : 1), context.currentTime, 0.32)
   }
-  async function landscape(act) {
+  async function landscape(act, onRoad = false) {
     region = act
+    traveling = onRoad
+    score()
     const name = regions[act]
     if (!context || !prefs.sound || !prefs.ambience || bed?.name === name || !name) return
     const previous = bed
@@ -95,7 +151,7 @@ export function soundscape(prefs, onVoice) {
       }
     }
     if (context.state !== 'running') context.resume().catch(() => {})
-    landscape(region)
+    landscape(region, traveling)
     if (prefs.effects && !warmed) {
       warmed = true
       for (const name of Object.keys(levels)) if (!regions.includes(name)) load(name)
@@ -113,6 +169,7 @@ export function soundscape(prefs, onVoice) {
     stopVoice()
     const pending = { name: 'chapter-' + (index + 1) }
     voice = pending
+    balance()
     onVoice(true)
     const buffer = await load(pending.name)
     files.delete(pending.name)
@@ -190,6 +247,7 @@ export function soundscape(prefs, onVoice) {
     }
     if (!prefs.sound || !prefs.narration) stopVoice()
     if (prefs.sound) unlock()
+    else score()
   }
   document.addEventListener('visibilitychange', () => {
     if (!context) return
@@ -197,6 +255,12 @@ export function soundscape(prefs, onVoice) {
     else if (prefs.sound) unlock()
   })
   return {
+    hasTheme: !!themeUrl,
+    hasValeTheme: !!valeUrl,
+    get themePlaying() {
+      return titleTrack.playing
+    },
+    titleMusic,
     unlock,
     refresh,
     landscape,

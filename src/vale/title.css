@@ -595,3 +595,33 @@
     transform: translateY(7px);
   }
 }
+.theme-control {
+  position: absolute;
+  right: calc(3.2vw + 68px);
+  bottom: 3.6vh;
+  min-height: 46px;
+  padding: 0 12px;
+  font: 600 14px var(--title);
+  color: #ffe3a9;
+  letter-spacing: 0.08em;
+}
+.theme-control::before {
+  content: '♫';
+  margin-right: 0.55em;
+}
+.theme-control:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 625px) {
+  .theme-control {
+    font-size: 0;
+    right: calc(6vw + 46px);
+    bottom: 3vh;
+    min-height: 38px;
+    min-width: 44px;
+  }
+  .theme-control::before {
+    font: 20px/1 serif;
+    margin: 0;
+  }
+}

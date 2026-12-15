@@ -1,4 +1,4 @@
-# Veilfall · 0.5.1
+# Veilfall · 0.5.2
 
 A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three heroes cross the Hollow Vale, the White March, and the Cinder Throne in 18 main battles. The first act has eight optional encounters, including the Reedford patrol. All 3D models, materials, lights, fonts and effects run locally.
 
@@ -45,6 +45,8 @@ Open **Settings → Campaign files**, or **Saves** while travelling. Export a JS
 ## Audio
 
 The new campaign introduction plays the opening narration. On later missions the first battle input starts any unheard introduction. Open **Settings** first to mute before playing. **All sound**, **Auto narration**, **Ambience** and **Sound effects** are saved in this browser. The journal includes the full text and a play or stop button for the current introduction. World mode has its own button for the same master mute.
+
+On the hosted game, select **Play theme** to hear *Those We Have Forgotten*. Choose **World** in the Hollow Vale to hear its exploration theme. **Title music** and **Travel music** are separate settings. The music recordings are excluded from the source distribution.
 
 The 3D campaign loads prerecorded MP3s from this site. Playing, testing, building and hosting require no ElevenLabs credentials. Classic retains its synthesized audio.
 

@@ -48,6 +48,10 @@ Generated with [ElevenLabs](https://elevenlabs.io/) on 15 December 2026. The 18 
 
 These recordings are separate from the CC0 model and texture collections. Keep the attribution and verify audio rights before any commercial reuse or open-source redistribution. See [ElevenLabs licensing guidance](https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends).
 
+## Hosted soundtrack
+
+*Those We Have Forgotten* (title) and *The Hollow Vale* (exploration) were generated with [Suno](https://suno.com/). The hosted game streams MP3 playback copies. The source repository contains neither recording.
+
 ## Title and introduction
 
 The original title scene and Fallen Abbey illustration in `public/art/veilfall.webp` and `public/art/abbey-bell.webp` were generated with ImageGen on 15 December 2026. The interface adds the title lettering, crest, menu frame and particles separately. The dialog corners use the project's vector artwork in `public/ornament.svg`. The hero portraits come from the campaign models listed above. The opening reuses the first chapter recording.
