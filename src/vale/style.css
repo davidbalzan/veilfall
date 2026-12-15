@@ -102,27 +102,13 @@ header {
   align-items: start;
 }
 .crest {
-  width: 3.75em;
+  /* Account for the transparent selvage without moving the battle title. */
+  width: 4.25em;
   height: 6.25em;
-  background: linear-gradient(90deg, #795329, #ffdaa2, #805625);
-  clip-path: polygon(0 0, 100% 0, 100% 77%, 50% 100%, 0 77%);
-  position: relative;
+  margin-inline: -0.25em;
+  filter: drop-shadow(0.06em 0.18em 0.17em #000a);
 }
-.crest:before {
-  content: '';
-  position: absolute;
-  inset: 0 2px 3px;
-  background: linear-gradient(90deg, #061517, #154749, #061517);
-  clip-path: inherit;
-}
-.crest img {
-  position: absolute;
-  width: 82%;
-  left: 9%;
-  top: 12%;
-  filter: drop-shadow(0 2px 1px #000);
-}
-header > div + div {
+.crest + div {
   padding-top: 1.38em;
 }
 .eyebrow,

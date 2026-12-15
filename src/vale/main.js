@@ -243,7 +243,7 @@ function hud() {
   const m = mission(s),
     u = unit()
   const ready = s.phase === 'party' && !busy
-  $('header').innerHTML = `<div class="crest"><img src="/crest.svg" alt="Veilfall"></div>
+  $('header').innerHTML = `<img class="crest" src="/art/vale-banner.webp" alt="Veilfall" draggable="false">
     <div><button class="eyebrow" data-action="campaign">Act ${['I', 'II', 'III'][m.act]} <em>◆</em> ${s.reserve ? 'Side quest' : 'Battle ' + (s.index + 1) + ' / 18'}</button>
     <h1>${m.name}</h1><button class="objective" data-action="journal">${icon('Diamond')}${objective(s)}</button></div>`
   $('#round').innerHTML =
