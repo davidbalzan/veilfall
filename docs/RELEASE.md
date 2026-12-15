@@ -27,7 +27,7 @@ If a rollback is required, restore the compatible or isolated build as a unit. A
 
 Game progress and preferences use local browser storage. Files are read in the browser. Shared links use a URL fragment containing the terrain version, mission, style and seed. The game has no account system or gameplay telemetry. Static hosts can receive request metadata. Confirm the production host's log settings and retention before a wider launch.
 
-This is a private source package and a hosted playtest. No project-wide license has been granted. Review ownership, the ElevenLabs recordings, third-party terms, Classic attribution, generated artwork, name and crest before redistributing. See [asset notes](../ASSETS.md), [Classic](../CLASSIC.md), [illustrations](../ART.md) and [the product draft](../PRD.md).
+The source repository and hosted playtest are public. No project-wide license has been granted. Review ownership, the ElevenLabs recordings, third-party terms, Classic attribution, generated artwork, name and crest before redistributing. See [asset notes](../ASSETS.md), [Classic](../CLASSIC.md), [illustrations](../ART.md) and [the product draft](../PRD.md).
 
 ## Evidence and limits
 

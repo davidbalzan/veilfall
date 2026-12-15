@@ -83,7 +83,11 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
         )
         .join('')}
       </div></div>
-      <div class="edition"><button data-menu="credits">Credits</button><span>◆</span> v${version}</div>`,
+      <div class="edition">
+        <a class="repository" href="https://github.com/davidbalzan/veilfall" target="_blank" rel="noopener noreferrer"
+          title="View Veilfall on GitHub" aria-label="View Veilfall on GitHub (opens in a new tab)"></a>
+        <button data-menu="credits">Credits</button><span aria-hidden="true">◆</span> v${version}
+      </div>`,
     )
   }
   function intro() {

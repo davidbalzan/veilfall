@@ -51,3 +51,5 @@ These recordings are separate from the CC0 model and texture collections. Keep t
 ## Title and introduction
 
 The original title scene and Fallen Abbey illustration in `public/art/veilfall.webp` and `public/art/abbey-bell.webp` were generated with ImageGen on 15 December 2026. The interface adds the title lettering, crest, menu frame and particles separately. The dialog corners use the project's vector artwork in `public/ornament.svg`. The hero portraits come from the campaign models listed above. The opening reuses the first chapter recording.
+
+The GitHub repository link uses [the mark-github icon from GitHub Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg). The MIT license notice is included in `public/licenses/octicons.txt`.

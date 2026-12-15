@@ -213,6 +213,29 @@
   color: #d4c6ad;
   font-size: clamp(12px, 0.9vw, 16px);
 }
+.edition .repository {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  color: #ffe5b6;
+  border-radius: 50%;
+}
+.repository::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  mask: url('/github.svg') center / contain no-repeat;
+  background: currentColor;
+}
+.repository:is(:hover, :focus-visible) {
+  color: #fff9ec;
+  filter: drop-shadow(0 0 7px #ffcf7899);
+}
+.repository:focus-visible {
+  outline: 2px solid var(--metal);
+}
 .edition span {
   font-size: 0.65em;
   color: var(--metal);

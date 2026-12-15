@@ -1,6 +1,6 @@
 # Working on Veilfall
 
-This playtest package is for local review. Public contributions and licensing are pending the project owner's decision. See [the conduct guide](CODE_OF_CONDUCT.md).
+The public playtest repository is available for review. Public contributions and licensing are pending the project owner's decision. See [the conduct guide](CODE_OF_CONDUCT.md).
 
 ## Try a different encounter
 
