@@ -1,0 +1,251 @@
+.roaming main > :not(canvas, .shade, #roam) {
+  display: none;
+}
+#roam {
+  position: absolute;
+  inset: 0;
+  font-size: clamp(14px, 1.3vw, 20px);
+}
+#trail,
+#places {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  overflow: hidden;
+}
+#places {
+  pointer-events: none;
+}
+.site-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  pointer-events: auto;
+  background: linear-gradient(90deg, transparent, #05131bed 14%, #05131bed 86%, transparent);
+  color: #b3f5ef;
+  font: 600 0.8em var(--title);
+  padding: 0.55em 1.65em;
+}
+.site-pin:after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.25em);
+  top: 100%;
+  width: 0.5em;
+  height: 0.5em;
+  transform: rotate(45deg);
+  background: currentColor;
+  box-shadow: 0 0 0.62em currentColor;
+}
+.site-pin.dest {
+  color: #ffdc91;
+}
+.travel-title {
+  position: absolute;
+  top: var(--edge);
+  left: var(--edge);
+  pointer-events: none;
+}
+.travel-title h1 {
+  font-size: clamp(18px, 2.4vw, 36px);
+}
+#travel-pos,
+#discoveries {
+  font-size: 0.92em;
+  line-height: 1.28;
+}
+#travel-pos {
+  color: var(--gold);
+}
+.travel-radar {
+  position: absolute;
+  top: var(--edge);
+  right: var(--edge);
+  width: clamp(106px, 14vw, 200px);
+}
+#compass-map {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  border-radius: 50%;
+  border: 2px solid #e4c082;
+  box-shadow:
+    0 0 0 3px #0e171c,
+    0 0 0 4px #a17746,
+    0 6px 21px #010811ab;
+}
+#north {
+  position: absolute;
+  z-index: 1;
+  top: -0.83em;
+  left: calc(50% - 0.9em);
+  background: #132526;
+  color: var(--gold);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 0.86em var(--title);
+  width: 1.8em;
+  height: 1.8em;
+}
+.travel-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 1em;
+  padding: 2.5em var(--edge) 1.3em;
+  background: linear-gradient(transparent, #030c13d6 37%, #030c13f7);
+  pointer-events: none;
+}
+.travel-tools {
+  display: flex;
+  gap: 0.76em;
+  align-items: center;
+  pointer-events: auto;
+}
+.travel-tools button {
+  margin: 0;
+  font-size: 0.81em;
+  padding: 1em 1.25em;
+  white-space: nowrap;
+}
+.travel-tools svg {
+  margin-right: 0.35em;
+}
+.travel-goal b {
+  font: 600 1.28em var(--title);
+}
+#travel-distance {
+  color: var(--gold);
+  margin-left: 0.5em;
+}
+.travel-tip {
+  font-size: 0.87em;
+  text-align: center;
+  grid-column: 1/-1;
+  color: #d3d9d4;
+}
+#travel-notice:not(:empty) {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.63em 2em;
+  background: linear-gradient(90deg, transparent, #030c13eb 15%, #030c13eb 85%, transparent);
+  pointer-events: none;
+  color: var(--pale);
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 850px) {
+  .travel-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.66em;
+    padding: 2em 0.5em 1.25em;
+    text-align: center;
+  }
+  .travel-tools {
+    gap: 0.47em;
+  }
+  .travel-tools button {
+    padding: 1em 0.85em;
+    font-size: clamp(10px, 2.65vw, 13px);
+  }
+  .travel-tip {
+    font-size: 0;
+  }
+  .travel-tip:after {
+    font-size: 12px;
+    content: 'Tap the land or map to travel · Drag to look around';
+  }
+  .travel-title {
+    top: 22px;
+  }
+  .travel-radar {
+    top: 24px;
+  }
+}
+@media (max-width: 480px) {
+  .travel-tools svg {
+    display: none;
+  }
+  #travel-notice:not(:empty) {
+    top: 24%;
+    font-size: 0.91em;
+  }
+  .site-pin {
+    font-size: 0.72em;
+  }
+}
+.travel-choice {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.38em;
+  margin-top: 0.58em;
+  font-size: 0.88em;
+  cursor: pointer;
+  background: #0412159e;
+  width: fit-content;
+  padding: 0.32em 0.58em;
+  border: 1px solid #d5c28552;
+  border-radius: 4px;
+}
+.travel-choice input {
+  margin: 0;
+  accent-color: #e4c082;
+}
+@media (max-width: 480px) {
+  .site-pin {
+    font-size: 0.67em;
+  }
+}
+.travel-options {
+  display: flex;
+  gap: 6px;
+}
+#reedford {
+  color: #b4ffed;
+  background: #0b2426e8;
+  border-color: #76b9ac;
+  padding: 0.55em 0.85em;
+}
+#reedford[hidden] {
+  display: none;
+}
+#patrol {
+  color: #ffc19d;
+  font-size: 0.93em;
+}
+#routes button {
+  display: block;
+  width: 100%;
+}
+#ferry .risk {
+  color: #ffc19d;
+}
+#ferry h2 {
+  font-size: 1.3em;
+}
+#ferry strong {
+  display: block;
+  margin: 10px auto;
+  font-size: 0.94em;
+}
+@media (max-width: 480px) {
+  #patrol {
+    font-size: 12px;
+  }
+  .travel-title .travel-choice {
+    margin-top: 5px;
+  }
+}

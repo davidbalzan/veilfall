@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071219" />
+    <title>Veilfall · The Hollow Vale</title>
+    <meta name="description" content="Lead three heroes through a 3D fantasy tabletop campaign. Narration and sound effects generated with elevenlabs.io." />
+    <link rel="icon" href="/crest.svg" />
+  </head>
+  <body>
+    <main>
+      <canvas
+        aria-label="Three-dimensional tactical board. Drag to orbit, scroll to zoom, right drag to pan."
+      ></canvas>
+      <div class="shade"></div>
+      <div id="labels"></div>
+      <header></header>
+      <div id="round"></div>
+      <nav aria-label="Menu"></nav>
+      <aside aria-label="Camera"></aside>
+      <button id="inset" aria-label="Minimap" title="Click to center camera"></button>
+      <div id="orders">
+        <div id="hint" role="status"></div>
+        <div id="guide" hidden>
+          <div role="status" aria-atomic="true"><b class="eyebrow"></b><p></p></div>
+          <button data-action="skipGuide" aria-keyshortcuts="G">Skip guide</button>
+        </div>
+        <div id="picker" hidden>
+          <button class="cycle" data-action="previousTarget" aria-label="Previous target" aria-keyshortcuts="ArrowLeft">‹</button>
+          <div id="forecast" role="status" aria-atomic="true"><b></b><span></span><small></small></div>
+          <button class="cycle" data-action="nextTarget" aria-label="Next target" aria-keyshortcuts="ArrowRight">›</button>
+          <button data-action="commit" class="primary"></button>
+          <button data-action="cancelTarget" aria-label="Cancel targeting">×</button>
+        </div>
+      </div>
+      <footer>
+        <div id="party"></div>
+        <div id="actions"></div>
+        <div id="turn"></div>
+      </footer>
+      <section id="roam" hidden aria-label="World exploration"></section>
+    </main>
+    <dialog aria-labelledby="heading"></dialog>
+    <div id="loading">
+      <img src="/crest.svg" alt="" />
+      <h1>Veilfall</h1>
+      <p>Preparing the battlefield</p>
+      <progress value="0" max="1"></progress>
+    </div>
+    <script type="module" src="/src/vale/main.js"></script>
+  </body>
+</html>

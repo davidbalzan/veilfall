@@ -1,0 +1,49 @@
+# 3D asset credits
+
+## Mint
+
+These [CC0](https://creativecommons.org/publicdomain/zero/1.0/) GLBs are local to the game. Textures were resized for browser rendering. Character portraits are renders of the same meshes. The game builds skeletons and calculates skin weights at runtime for all 11 characters. The procedural animations use these rigs. Meshoptimizer, bundled with Three.js, reduces the triangle count of repeated scenery.
+
+- [ranger.glb](https://mint.gg/free-3d-models/female-elf-warrior)
+- [guard.glb](https://mint.gg/free-3d-models/armored-fantasy-knight)
+- [seer.glb](https://mint.gg/free-3d-models/female-sorceress)
+- [bone.glb](https://mint.gg/free-3d-models/armored-skeleton-knight)
+- [wolf.glb](https://mint.gg/free-3d-models/dire-wolf)
+- [lich.glb](https://mint.gg/free-3d-models/lich-undead-sorcerer)
+- [demon.glb](https://mint.gg/free-3d-models/armored-demon-lord)
+- [troll.glb](https://mint.gg/free-3d-models/cave-troll)
+- [golem.glb](https://mint.gg/free-3d-models/stone-golem)
+- [dragon.glb](https://mint.gg/free-3d-models/black-dragon)
+- [shade.glb](https://mint.gg/free-3d-models/dark-elf-warrior)
+- [arch.glb](https://mint.gg/free-3d-models/stone-archway)
+- [abbey.glb](https://mint.gg/free-3d-models/ruined-gothic-abbey)
+- [column.glb](https://mint.gg/free-3d-models/greek-marble-column)
+- [keep.glb](https://mint.gg/free-3d-models/dark-fantasy-castle)
+- [tower.glb](https://mint.gg/free-3d-models/dark-wizard-tower)
+- [wall.glb](https://mint.gg/free-3d-models/ruined-brick-wall)
+
+## Poly Haven
+
+[CC0 asset license](https://polyhaven.com/license). Downloaded the following scans, textures and lighting data. The models were repacked as GLBs. The fir texture was combined with its alpha mask for branch geometry.
+
+- [fern](https://polyhaven.com/a/fern_02)
+- [stones](https://polyhaven.com/a/rock_moss_set_01)
+- [idol](https://polyhaven.com/a/gothic_statue)
+- [rock](https://polyhaven.com/a/mossy_rock)
+- [floor](https://polyhaven.com/a/monastery_stone_floor)
+- [soil](https://polyhaven.com/a/forest_ground_04)
+- [ash](https://polyhaven.com/a/burned_ground_01)
+- [paving](https://polyhaven.com/a/mossy_cobblestone)
+- [ice](https://polyhaven.com/a/snow_02)
+- [fir](https://polyhaven.com/a/fir_tree_01)
+- [forest](https://polyhaven.com/a/forest_slope)
+
+## Libraries
+
+Three.js renders the 3D scene. The interface uses Lucide icons with Cinzel and Alegreya from Fontsource. Copies of the licenses are in public/licenses.
+
+## Campaign audio
+
+Generated with [ElevenLabs](https://elevenlabs.io/) on 15 December 2026. The 18 chapter recordings in `public/audio` use the corresponding mission stories from `src/vale/campaign.js`, voice George (JBFqnCBsd6RMkjVDRZzb) and Eleven Multilingual v2. The remaining 12 files use Eleven Sound Effects v2. Three loop continuously for the Vale, March and Cinders. Nine play for interactions, movement, combat, discoveries and battle outcomes.
+
+These recordings are separate from the CC0 model and texture collections. Keep the attribution and verify audio rights before any commercial reuse or open-source redistribution. See [ElevenLabs licensing guidance](https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends).

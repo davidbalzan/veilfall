@@ -1,0 +1,176 @@
+// The shipped clips have different headroom. These are linear gains measured
+// against the source files, with space for narration over a battle.
+const levels = {
+  vale: 1.1,
+  march: 0.46,
+  cinders: 0.09,
+  step: 0.65,
+  click: 0.12,
+  impact: 7,
+  guard: 3.2,
+  spell: 0.22,
+  heal: 0.4,
+  discovery: 3.5,
+  win: 0.24,
+  loss: 0.86,
+}
+const regions = ['vale', 'march', 'cinders']
+
+export function soundscape(prefs, onVoice) {
+  let context,
+    mix,
+    bed,
+    voice,
+    region,
+    warmed = false,
+    lastStep = -Infinity
+  const files = new Map()
+  const playing = new Set()
+
+  function load(name) {
+    if (!files.has(name)) {
+      const file = fetch('/audio/' + name + '.mp3')
+        .then((r) => {
+          if (!r.ok) throw new Error('Audio unavailable')
+          return r.arrayBuffer()
+        })
+        .then((data) => context.decodeAudioData(data))
+        .catch(() => {
+          files.delete(name)
+          return null
+        })
+      files.set(name, file)
+    }
+    return files.get(name)
+  }
+  function play(buffer, gain, loop = false, rate = 1) {
+    const source = context.createBufferSource()
+    const volume = context.createGain()
+    source.buffer = buffer
+    source.loop = loop
+    source.playbackRate.value = rate
+    volume.gain.value = gain
+    source.connect(volume).connect(mix)
+    source.start()
+    return { source, gain: volume.gain }
+  }
+  function fade(out, seconds) {
+    if (!out) return
+    const now = context.currentTime
+    out.gain.cancelScheduledValues(now)
+    out.gain.setTargetAtTime(0, now, seconds / 4)
+    out.source.stop(now + seconds)
+  }
+  function balance() {
+    if (bed?.gain) bed.gain.setTargetAtTime(levels[bed.name] * (voice ? 0.4 : 1), context.currentTime, 0.32)
+  }
+  async function landscape(act) {
+    region = act
+    const name = regions[act]
+    if (!context || !prefs.sound || !prefs.ambience || bed?.name === name || !name) return
+    const previous = bed
+    const pending = { name }
+    bed = pending
+    if (previous?.source) fade(previous, 1.3)
+    const buffer = await load(name)
+    if (bed !== pending) return
+    if (!buffer) {
+      bed = null
+      return
+    }
+    Object.assign(bed, play(buffer, 0, true))
+    balance()
+  }
+  function unlock() {
+    if (!prefs.sound || !window.AudioContext) return
+    if (!context) {
+      try {
+        context = new AudioContext()
+        mix = context.createDynamicsCompressor()
+        mix.threshold.value = -9
+        mix.connect(context.destination)
+      } catch {
+        context = null
+        return
+      }
+    }
+    if (context.state !== 'running') context.resume().catch(() => {})
+    landscape(region)
+    if (prefs.effects && !warmed) {
+      warmed = true
+      for (const name of Object.keys(levels)) if (!regions.includes(name)) load(name)
+    }
+  }
+  function stopVoice() {
+    if (!voice) return
+    if (voice.source) fade(voice, 0.12)
+    voice = null
+    balance()
+    onVoice(false)
+  }
+  async function narrate(index) {
+    if (!context || !prefs.sound) return
+    stopVoice()
+    const pending = { name: 'chapter-' + (index + 1) }
+    voice = pending
+    onVoice(true)
+    const buffer = await load(pending.name)
+    files.delete(pending.name)
+    if (voice !== pending) return
+    if (!buffer) {
+      stopVoice()
+      return
+    }
+    Object.assign(voice, play(buffer, 0.9))
+    balance()
+    voice.source.onended = () => {
+      if (voice === pending) {
+        voice = null
+        balance()
+        onVoice(false)
+      }
+    }
+  }
+  async function cue(name) {
+    if (!context || !prefs.sound || !prefs.effects || document.hidden) return
+    const now = context.currentTime
+    if (name === 'step') {
+      if (now - lastStep < 0.18) return
+      lastStep = now
+    }
+    const buffer = await load(name)
+    if (!buffer || !prefs.sound || !prefs.effects || document.hidden || context.currentTime - now > 1) return
+    const rate = ['step', 'impact', 'click'].includes(name) ? 0.93 + Math.random() * 0.14 : 1
+    const effect = play(buffer, levels[name] * (voice ? 0.52 : 1), false, rate)
+    playing.add(effect)
+    effect.source.onended = () => playing.delete(effect)
+  }
+  function refresh() {
+    if (!prefs.sound || !prefs.effects) {
+      for (const effect of playing) fade(effect, 0.05)
+      playing.clear()
+    }
+    if (!prefs.sound || !prefs.ambience) {
+      if (bed?.source) fade(bed, 0.15)
+      bed = null
+    }
+    if (!prefs.sound || !prefs.narration) stopVoice()
+    if (prefs.sound) unlock()
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!context) return
+    if (document.hidden) context.suspend().catch(() => {})
+    else if (prefs.sound) unlock()
+  })
+  return {
+    unlock,
+    refresh,
+    landscape,
+    cue,
+    narrate,
+    stopVoice,
+    get speaking() {
+      return !!voice
+    },
+  }
+}

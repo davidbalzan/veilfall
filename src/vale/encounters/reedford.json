@@ -1,0 +1,10 @@
+{
+  "id": "reedford",
+  "name": "The Bell at Reedford",
+  "story": "The drowned watch marches with a bell that calls the river over its banks. Defeat the patrol and bring the bell back to the ferry.",
+  "act": 0,
+  "mode": "clear",
+  "types": ["bone", "wolf", "bone"],
+  "terrain": 0,
+  "reward": 8
+}
