@@ -1,3 +1,4 @@
+import { rollPhase, dieLayout } from '../src/vale/reveal.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
@@ -149,4 +150,35 @@ test('the king shatters his crown exactly once, including across a reload', () =
   act(s, 0, 'attack', spot)
   assert.equal(s.phase, 'won')
   assert.equal(s.wins, 6)
+})
+
+test('the roll, glow, lift and two-second result precede the attack', () => {
+  const phases = [0, 0.9, 1.3, 1.9, 3.98, 4.2, 4.4].map((t) => rollPhase(t))
+  assert.deepEqual(
+    phases.map((p) => p.phase),
+    ['roll', 'glow', 'lift', 'result', 'result', 'release', 'attack'],
+  )
+  assert.equal(phases[1].t, 1)
+  assert.ok(phases[1].glow > 0)
+  assert.equal(phases[1].lift, 0)
+  assert.equal(phases[3].focus, 1)
+  assert.equal(phases.at(-1).focus, 0)
+})
+test('close-ups fit portrait, landscape and desktop views for up to six rolls', () => {
+  for (const [w, h] of [
+    [320, 568],
+    [667, 375],
+    [390, 844],
+    [1280, 800],
+    [1024, 768],
+  ]) {
+    for (let n = 1; n <= 6; n++) {
+      const dice = Array.from({ length: n }, (_, i) => dieLayout(w, h, n, i))
+      for (const d of dice) {
+        assert.ok(d.x > d.radius && w - d.x > d.radius && d.y > d.radius && h - d.y > d.radius * 1.32 + 32)
+        for (const other of dice)
+          if (d !== other) assert.ok(Math.hypot(d.x - other.x, d.y - other.y) > 2 * d.radius)
+      }
+    }
+  }
 })

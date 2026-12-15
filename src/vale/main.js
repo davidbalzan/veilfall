@@ -598,7 +598,7 @@ async function animate(ev) {
   save()
   $('#picker').hidden = true
   $('#guide').hidden = true
-  world.highlight(-1, 'auto')
+  world.highlight(-1, 'auto', [], undefined, ev.changes)
   await world.effect(ev)
 }
 function outcome() {

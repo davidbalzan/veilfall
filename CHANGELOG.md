@@ -1,5 +1,10 @@
 # Veilfall releases
 
+## 0.5.1 · 15 December 2026 · The dice reveal
+
+- Each attack now waits for its dice to roll, glow and lift from the map. A close-up shows the result for 2.2 seconds. Multi-target attacks show all results together.
+- Health bars and hit effects update at impact. Turning off Animations keeps the instant result.
+
 ## 0.5.0 · 15 December 2026 · The book of names
 
 - Roll enamel d20s on the battlefield, with individual results for each target, impact sounds and an instant reduced-motion mode. Added an optional tilt-shift lens to the battlefield and road.

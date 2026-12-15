@@ -1,4 +1,4 @@
-# Veilfall · 0.5.0
+# Veilfall · 0.5.1
 
 A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three heroes cross the Hollow Vale, the White March, and the Cinder Throne in 18 main battles. The first act has eight optional encounters, including the Reedford patrol. All 3D models, materials, lights, fonts and effects run locally.
 
@@ -12,7 +12,7 @@ Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open t
 
 ## New in the Hollow Vale
 
-- Attack to roll a 3D d20 on the terrain. Each target gets its own roll. A roll of 1–3 subtracts one damage, 4–17 keeps base damage, and 18–20 adds three. Read the result beside the board or in **Journal → Battle log**. Turning off Animations gives instant results. **Settings → Tilt-shift lens** controls the miniature effect in battle and on the road. Overhead view stays sharp.
+- Attack to roll a 3D d20 on the terrain. Each target gets its own roll. A roll of 1–3 subtracts one damage, 4–17 keeps base damage, and 18–20 adds three. The die glows, lifts from the table and shows the result for 2.2 seconds before the attack begins. Review rolls in **Journal → Battle log**. Turning off Animations gives instant results. **Settings → Tilt-shift lens** controls the miniature effect in battle and on the road. Overhead view stays sharp.
 - After the Abbey, choose **Visit camp** before training. During battle use **C** or the journal to read previous decisions. Trading, conversations and quests are available at victory or before spending an action after training. Equip purchases from the shared pack. Each hero can carry one weapon, one piece of armor and one relic. Selecting a worn item transfers it or unequips it.
 - Ask about the fourth bowl, the deserter’s colours and the girl in the well. Each hero can earn one of two talents. Return to camp after side battles for new conversations. Explore the Reedford ferry route in World before finishing the Vale. Training after the king closes all remaining Vale quests.
 - The first act includes camp visits to Ashwick and Dunmere. The travelling merchants stay available in later acts. Final choices are saved permanently. Export before deciding to revisit a different outcome.

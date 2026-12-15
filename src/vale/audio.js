@@ -134,6 +134,25 @@ export function soundscape(prefs, onVoice) {
   async function cue(name, bounce = 1) {
     if (!context || !prefs.sound || !prefs.effects || document.hidden) return
     const now = context.currentTime
+    if (name === 'lift') {
+      // A soft rising chord follows the die into focus.
+      for (const hz of [440, 660, 880]) {
+        const source = context.createOscillator(),
+          volume = context.createGain()
+        source.frequency.setValueAtTime(hz * 0.75, now)
+        source.frequency.exponentialRampToValueAtTime(hz, now + 0.52)
+        volume.gain.setValueAtTime(0, now)
+        volume.gain.linearRampToValueAtTime(0.016, now + 0.35)
+        volume.gain.exponentialRampToValueAtTime(0.0001, now + 1.18)
+        source.connect(volume).connect(mix)
+        const note = { source, gain: volume.gain }
+        playing.add(note)
+        source.onended = () => playing.delete(note)
+        source.start(now)
+        source.stop(now + 1.2)
+      }
+      return
+    }
     if (name === 'die') {
       // A short wooden tap and higher overtones decay with each bounce.
       for (const frequency of [430, 1050, 1740]) {

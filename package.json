@@ -1,6 +1,6 @@
 {
   "name": "veilfall",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Veilfall • Three-act 3D tabletop campaign",
   "scripts": {
     "test": "node --test tests/*.test.js",

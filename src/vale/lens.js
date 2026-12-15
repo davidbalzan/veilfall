@@ -10,6 +10,7 @@ export function miniatureLens(renderer) {
     resolution: { value: resolution },
     radius: { value: 0 },
     lite: { value: false },
+    focus: { value: 0 },
   }
   const material = new T.ShaderMaterial({
     uniforms,
@@ -25,10 +26,11 @@ export function miniatureLens(renderer) {
     uniform vec2 resolution;
     uniform float radius;
     uniform bool lite;
+    uniform float focus;
     void main(){
       vec3 color=texture2D(image,coord).rgb;
       float distanceFromBand=abs(coord.y-.515+.045*(coord.x-.5));
-      float coc=smoothstep(.145,.535,distanceFromBand)*radius;
+      float coc=mix(smoothstep(.145,.535,distanceFromBand),1.25,focus)*radius;
       if(coc>.45){
         float lod=max(0.,log2(coc*.36));
         float weight=1.;
@@ -45,6 +47,7 @@ export function miniatureLens(renderer) {
         }
         color/=weight;
       }
+      color=mix(color, color*vec3(.09,.145,.19) + vec3(.002,.005,.009), focus);
       gl_FragColor=vec4(color,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -55,8 +58,9 @@ export function miniatureLens(renderer) {
   quad.frustumCulled = false
   const lensCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   let target
-  return (scene, camera, enabled, low, overhead = false) => {
-    if (!enabled || overhead) {
+  return (scene, camera, enabled, low, overhead = false, focus = 0) => {
+    const blur = enabled && !overhead
+    if (!blur && !focus) {
       if (!enabled && target) {
         target.dispose()
         target = null
@@ -77,7 +81,8 @@ export function miniatureLens(renderer) {
       uniforms.image.value = target.texture
     }
     target.setSize(resolution.x, resolution.y)
-    uniforms.radius.value = Math.min(low ? 5 : 12, resolution.y * 0.01)
+    uniforms.focus.value = focus
+    uniforms.radius.value = blur ? Math.min(low ? 5 : 12, resolution.y * 0.01) : 0
     uniforms.lite.value = low
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)

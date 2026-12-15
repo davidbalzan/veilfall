@@ -36,3 +36,65 @@
     max-width: 51vw;
   }
 }
+
+main:has(.cast:not(.instant)) > :is(header, #round, nav, aside, #inset, #orders, footer),
+main:has(.cast:not(.instant)) #labels .unit {
+  opacity: calc(1 - var(--roll-focus, 0));
+}
+main:has(.cast:not(.instant)) #labels .unit.spent {
+  opacity: calc(0.6 * (1 - var(--roll-focus, 0)));
+}
+.cast:not(.instant) {
+  inset: 0;
+  max-width: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+  text-shadow:
+    0 2px 6px #000,
+    0 0 18px #01101c;
+}
+.cast:not(.instant) span,
+.cast:not(.instant) b {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.cast:not(.instant) span {
+  left: 50%;
+  top: 17%;
+  font-size: clamp(12px, 2vh, 23px);
+  letter-spacing: 0.22em;
+  white-space: nowrap;
+}
+.cast:not(.instant) span::before,
+.cast:not(.instant) span::after {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: min(8vw, 110px);
+  height: 1px;
+  margin: 0 1em;
+  background: linear-gradient(90deg, transparent, #ffd78c);
+}
+.cast:not(.instant) span::after {
+  transform: rotate(180deg);
+}
+.cast:not(.instant) b {
+  letter-spacing: 0.035em;
+  line-height: 1.22;
+  color: #fff3d4;
+}
+.cast:not(.instant) .crit {
+  color: #ffdb8d;
+}
+.cast small {
+  display: block;
+  color: #a6e6e2;
+  font-size: 0.73em;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.3em;
+}
+.cast.hostile small {
+  color: #ffb6a3;
+}

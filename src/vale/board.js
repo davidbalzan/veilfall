@@ -44,7 +44,7 @@ export function board(canvas, labels, interaction) {
   const lens = miniatureLens(renderer)
   const dice = tableDice(labels, interaction.cue)
   let miniature = true
-  const draw = (scene, camera, overhead = false) => lens(scene, camera, miniature, low, overhead)
+  const draw = (scene, camera, overhead = false) => lens(scene, camera, miniature, low, overhead, dice.focus)
   const camera = new T.PerspectiveCamera(36, 1, 0.1, 95)
   let scene,
     state,
@@ -201,7 +201,7 @@ export function board(canvas, labels, interaction) {
       runes.push({ pos, mat, group, aura, spring })
     }
   }
-  function highlight(id, mode, allowed = [], selected) {
+  function highlight(id, mode, allowed = [], selected, pending = []) {
     dirty = true
     active = id
     aimed = selected
@@ -217,12 +217,14 @@ export function board(canvas, labels, interaction) {
       const on = u.id === id
       base.visible = aura.visible = on
       rim.material.color.set(on ? 0xffd878 : u.ally ? 0x5cdddf : 0xff6742)
-      root.visible = !!u.hp
-      el.hidden = !u.hp
       el.classList.toggle('chosen', on)
       el.classList.toggle('spent', !u.ap && u.ally)
       el.classList.toggle('target', allowed.includes(u.pos))
       el.classList.toggle('aimed', u.pos === selected)
+      // Keep the pre-hit label and figure until the blow actually lands.
+      if (pending.some((change) => change.id === u.id)) continue
+      root.visible = !!u.hp
+      el.hidden = !u.hp
       el.setAttribute('aria-label', u.name + ' ' + u.hp + ' of ' + u.max + ' health')
       el.querySelector('i').style.width = (100 * u.hp) / u.max + '%'
       el.querySelector('b').textContent = u.guard ? '◆' : u.stunned ? '✧' : u.boss ? '♛' : ''
@@ -320,12 +322,13 @@ export function board(canvas, labels, interaction) {
                 : 'strike'
     const duration = ev.rolls ? 1.24 : !action ? 0.09 : action === 'spell' || action === 'heal' ? 0.94 : 0.76
     const dur = reduce ? 0.02 : travel + duration
-    const start = performance.now()
+    let start
     const previousYaw = f.yaw
     const trail = Array.from({ length: 8 }, (_, j) =>
       glow(scene, color, 0.52 - j * 0.048, 0, 0, 0, 0.85 - j * 0.084),
     )
     const wave = ring(scene, 0.8, 0.036, flat(action === 'heal' ? 0x7dffb8 : color), 0)
+    for (const effect of [wave, bolt, ...trail]) effect.visible = false
     wave.position.copy(dest)
     wave.position.y -= 1
     const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t
@@ -339,7 +342,7 @@ export function board(canvas, labels, interaction) {
       }
     }
     cameraUpdate()
-    const roll = dice.cast(scene, camera, state, ev, view.yaw, reduce, () => {
+    const roll = dice.cast(scene, camera, state, ev, f.root.position, view.yaw, reduce, () => {
       dirty = true
     })
     const flashes = ev.changes.map((c) => {
@@ -353,11 +356,14 @@ export function board(canvas, labels, interaction) {
       moving = {
         id: f.u.id,
         tick: (now) => {
+          if (start === undefined) {
+            if (roll?.(now)) return
+            start = performance.now()
+          }
           // A frame timestamp can precede a click handled in that same frame.
           const elapsed = Math.max(0, now - start) * 0.001
           const part = reduce ? 1 : clamp((elapsed - travel) / duration, 0, 1)
           const movingNow = elapsed < travel
-          if (!movingNow) roll?.(part)
           const t = travel ? Math.min(elapsed / travel, 1) : 1
           const stepIndex = Math.floor(t * cycles * 2)
           if (ev.path.length && stepIndex !== lastStep && (movingNow || reduce)) {
@@ -402,15 +408,19 @@ export function board(canvas, labels, interaction) {
             spark.position.copy(startPoint).lerp(dest, pct)
             spark.position.y += Math.sin(pct * Math.PI) * 1.32
           }
-          wave.visible = !!action && part > 0.47
-          const waveT = Math.max(0, (part - 0.47) / 0.53)
+          const impact = ev.rolls && magic ? 0.6 : 0.47
+          wave.visible = !!action && part > impact
+          const waveT = Math.max(0, (part - impact) / (1 - impact))
           wave.scale.setScalar(0.16 + waveT * (ev.mode === 'skill' ? 2.9 : 1.32))
           wave.material.opacity = (1 - waveT) * 0.9
           for (const hit of flashes) {
-            hit.flare.material.opacity = Math.max(0, 1 - Math.abs(part - 0.62) * 3.1)
+            hit.flare.material.opacity = part < impact ? 0 : Math.max(0, 1 - Math.abs(part - 0.65) * 3.1)
             hit.target.motion.recoil = hit.c.delta < 0 ? hit.flare.material.opacity : 0
-            if (part > 0.55 && !hit.shown) {
+            if (part >= Math.max(impact, 0.55) && !hit.shown) {
               hit.shown = true
+              const { el, u } = hit.target
+              el.querySelector('i').style.width = (100 * u.hp) / u.max + '%'
+              el.setAttribute('aria-label', u.name + ' ' + u.hp + ' of ' + u.max + ' health')
               const pop = document.createElement('span')
               pop.className = 'float ' + (hit.c.delta > 0 ? 'plus' : '')
               pop.textContent = (hit.c.delta > 0 ? '+' : '') + hit.c.delta
@@ -423,7 +433,7 @@ export function board(canvas, labels, interaction) {
               setTimeout(() => pop.remove(), 960)
             }
             if (!hit.target.u.hp) {
-              const fall = T.MathUtils.smoothstep(part, 0.58, 1)
+              const fall = T.MathUtils.smoothstep(part, Math.max(impact, 0.58), 1)
               hit.target.motion.fall = fall
               hit.target.root.position.y = point(hit.target.u.pos).y - fall * 0.63
             }
@@ -480,6 +490,7 @@ export function board(canvas, labels, interaction) {
     for (const r of runes) r.aura.material.opacity = 0.49 + Math.sin(time * 2.35) * 0.1
     weather(time, reduce ? 0 : dt)
     draw(scene, camera, view.pitch > 1.3)
+    dice.render(renderer, camera)
     interaction.camera?.(
       view.center.x / step + state.map.width / 2,
       view.center.z / step + state.map.height / 2,
