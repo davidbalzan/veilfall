@@ -1,5 +1,8 @@
 # Working on Veilfall
 
+See [Writing a Vale adventure](docs/ADVENTURES.md) to add a companion conversation, a camp battle and a persistent reward through JSON.
+
+
 The public playtest repository is available for review. Public contributions and licensing are pending the project owner's decision. See [the conduct guide](CODE_OF_CONDUCT.md).
 
 ## Try a different encounter

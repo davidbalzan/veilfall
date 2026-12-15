@@ -1,0 +1,91 @@
+dialog:has(.fireside) {
+  width: min(94vw, 630px);
+}
+.fireside {
+  text-align: center;
+}
+.fireside p,
+dialog p.memory {
+  font:
+    500 18px/1.45 Alegreya,
+    Georgia,
+    serif;
+  color: #efe2c9;
+  margin: 14px auto;
+  max-width: 52ch;
+}
+.fireside .companion {
+  height: 92px;
+  width: 92px;
+  border-radius: 50%;
+  border: 2px solid #d5b174;
+  box-shadow:
+    0 0 0 4px #07111b,
+    0 0 0 5px #987745,
+    0 0 40px #dca35c33;
+  margin-top: 8px;
+}
+.fireside .thread {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin: 7px 0;
+  padding: 13px 20px;
+  text-align: left;
+  background: linear-gradient(112deg, #183439, #0d1e2c);
+  border: 1px solid #9a815a85;
+  border-left: 3px solid #cfaa68;
+  color: #ffe1a4;
+  font: 600 15px/1.2 var(--title);
+}
+.fireside .thread:hover:enabled {
+  border-color: #ffdc91;
+  background: linear-gradient(112deg, #225050, #102537);
+}
+.fireside small {
+  font:
+    500 16px/1.2 Alegreya,
+    Georgia,
+    serif;
+  color: #d9dedb;
+  letter-spacing: normal;
+}
+.fireside .response {
+  border-block: 1px solid #c2945766;
+  background: #1a414033;
+  padding: 16px;
+  margin: 12px auto;
+  color: #e8c98a;
+}
+.camp-foot {
+  margin-top: 16px;
+}
+@media (max-width: 550px), (max-height: 550px) {
+  .fireside p,
+  dialog p.memory {
+    font-size: 16px;
+    line-height: 1.28;
+  }
+  .fireside .thread {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .fireside .training button {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
+.fireside .training button {
+  justify-items: center;
+  gap: 6px;
+  min-width: 60px;
+  min-height: 44px;
+}
+.fireside .training button.selected {
+  color: #ffd895;
+}
+.fireside .training img {
+  width: 50px;
+}

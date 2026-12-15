@@ -13,3 +13,9 @@ Invite ten new players across desktop and touch. Obtain consent for observation.
 | | | | | | | | | | |
 
 Review the proposed [thresholds](../PRD.md#09--delivery-and-evidence) before expanding the world. Target eight timely first actions with the objective understood, seven unassisted wins with a positional explanation, nine successful resumptions, six voluntary landmark visits, seven correct quest explanations and five voluntary returns to exploration.
+
+## Timing the Hollow Vale
+
+Time from entering the Abbey until the player finishes training after King Osric. Record active minutes separately for main battles, optional encounters, conversations, equipment and world travel. Exclude loading and breaks. Note which optional battles the player finds without prompting, the first point they feel repetition, and whether they can explain what the bells take. Ask them to describe a roll and its impact on damage, and whether the lens obscured any targets.
+
+Two hours of engaged play is a design target. Report the observed distribution, separating direct runs from runs that pursue the companions. Avoid extrapolating hours from simulated combat turns.

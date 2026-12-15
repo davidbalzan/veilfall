@@ -1,3 +1,5 @@
+import { tableDice } from './dice.js'
+import { miniatureLens } from './lens.js'
 import { rig } from './rig.js'
 import * as T from 'three'
 import { waterline } from './landscape.js'
@@ -39,6 +41,10 @@ export function board(canvas, labels, interaction) {
   renderer.toneMappingExposure = 1.12
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
+  const lens = miniatureLens(renderer)
+  const dice = tableDice(labels, interaction.cue)
+  let miniature = true
+  const draw = (scene, camera, overhead = false) => lens(scene, camera, miniature, low, overhead)
   const camera = new T.PerspectiveCamera(36, 1, 0.1, 95)
   let scene,
     state,
@@ -229,6 +235,7 @@ export function board(canvas, labels, interaction) {
   }
   function dispose() {
     if (!scene) return
+    dice.clear()
     lib.release()
     const shared = new Set()
     for (const asset of Object.values(lib)) {
@@ -311,7 +318,7 @@ export function board(canvas, labels, interaction) {
               : ev.mode === 'skill'
                 ? 'rush'
                 : 'strike'
-    const duration = !action ? 0.09 : action === 'spell' || action === 'heal' ? 0.94 : 0.76
+    const duration = ev.rolls ? 1.24 : !action ? 0.09 : action === 'spell' || action === 'heal' ? 0.94 : 0.76
     const dur = reduce ? 0.02 : travel + duration
     const start = performance.now()
     const previousYaw = f.yaw
@@ -331,6 +338,10 @@ export function board(canvas, labels, interaction) {
         view = { ...view, zoom: Math.min(view.zoom, 1), center }
       }
     }
+    cameraUpdate()
+    const roll = dice.cast(scene, camera, state, ev, view.yaw, reduce, () => {
+      dirty = true
+    })
     const flashes = ev.changes.map((c) => {
       const target = figures[c.id]
       const flare = glow(target.root, c.delta > 0 ? 0x7dffb8 : color, 2.4, 0, 1.2, 0, 0)
@@ -346,6 +357,7 @@ export function board(canvas, labels, interaction) {
           const elapsed = Math.max(0, now - start) * 0.001
           const part = reduce ? 1 : clamp((elapsed - travel) / duration, 0, 1)
           const movingNow = elapsed < travel
+          if (!movingNow) roll?.(part)
           const t = travel ? Math.min(elapsed / travel, 1) : 1
           const stepIndex = Math.floor(t * cycles * 2)
           if (ev.path.length && stepIndex !== lastStep && (movingNow || reduce)) {
@@ -467,7 +479,7 @@ export function board(canvas, labels, interaction) {
     for (const { p, face } of tiles) face.material.opacity = p === aimed ? 0.62 : p === hover ? 0.37 : 0.095
     for (const r of runes) r.aura.material.opacity = 0.49 + Math.sin(time * 2.35) * 0.1
     weather(time, reduce ? 0 : dt)
-    renderer.render(scene, camera)
+    draw(scene, camera, view.pitch > 1.3)
     interaction.camera?.(
       view.center.x / step + state.map.width / 2,
       view.center.z / step + state.map.height / 2,
@@ -555,11 +567,13 @@ export function board(canvas, labels, interaction) {
       view = base()
     },
     renderer,
+    draw,
     pause(value) {
       paused = value
       dirty = true
     },
     settings: (p) => {
+      miniature = p.miniature
       low = p.low
       reduce = !p.motion
       size()

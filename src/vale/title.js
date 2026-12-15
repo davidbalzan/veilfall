@@ -1,3 +1,4 @@
+import { hooks } from './story.js'
 import { version } from '../../package.json'
 import { icon } from '../icons.js'
 import { battles, mission, profiles, fresh } from './campaign.js'
@@ -102,7 +103,7 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
       'story',
       `<div class="overture">
       <div class="subtitle">Act I · The Hollow Vale</div>
-      <h2>${battles[0].name}</h2><p>${battles[0].story}</p>
+      <h2>${battles[0].name}</h2><p>A thousand years ago, the Vale sealed death behind a veil. Every generation since has paid in forgotten memories. This morning, no one remembers you.</p><p>${battles[0].story}</p>
       <button class="advance" data-menu="party" data-focus>Meet the party ${icon('ChevronRight')}</button>
       </div><button class="return-menu" data-menu="back">‹ Main menu</button>
       <button class="skip" data-menu="begin">Skip intro ${icon('ChevronRight')}</button>`,
@@ -117,7 +118,7 @@ export function titleScreen({ audio, prefs, play, settings, files, rules, credit
       <div class="company">${['ranger', 'guard', 'seer']
         .map((type) => {
           const [name, role, , , , , skill, info] = profiles[type]
-          return `<div><img src="/portraits/${type}.png" alt=""><b>${name}</b><em>${role}</em><p><strong>${skill}</strong><br>${info}</p></div>`
+          return `<div><img src="/portraits/${type}.png" alt=""><b>${name}</b><em>${role}</em><p>${hooks[type]}</p><p><strong>${skill}</strong><br>${info}</p></div>`
         })
         .join('')}</div>
       <button class="advance" data-menu="begin" data-focus>Enter battle ${icon('ChevronRight')}</button></div>

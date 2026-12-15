@@ -30,13 +30,13 @@ export function beginPatrol(s) {
     return
   const reserve = structuredClone(s)
   return deploy(
-    { reserve, index: s.index, perks: structuredClone(s.perks), gold: s.gold, stock: s.stock },
+    { reserve, camp: s.camp, index: s.index, perks: structuredClone(s.perks), gold: s.gold, stock: s.stock },
     (s.journey.seed ^ 0xb311) >>> 0,
     patrol.terrain,
   )
 }
 export function returnFromPatrol(s) {
-  if (!s.reserve || s.phase === 'enemy') return
+  if (s.sideId || !s.reserve || s.phase === 'enemy') return
   const home = structuredClone(s.reserve)
   if (s.phase === 'won') {
     home.journey.reedford.stage = 'crossing'

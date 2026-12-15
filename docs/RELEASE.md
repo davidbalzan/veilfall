@@ -1,4 +1,4 @@
-# Veilfall 0.4.0 playtest release
+# Veilfall 0.5.0 playtest release
 
 ## Running or hosting
 
@@ -17,7 +17,7 @@ The 3D campaign requires WebGL 2. Prefer hardware acceleration. Software renderi
 
 ## Rollback rehearsal
 
-0.4 and 0.3 use save format 1 and terrain generator 1. The reader accepts compatible legacy files. Older versions do not understand a suspended quest. Preserve the current version and ask players to export before moving between versions.
+0.5 uses save format 2 and terrain generator 1. Camp choices, equipment, the king’s second phase and final outcomes persist. Format 1 saves from 0.4 and 0.3 are backed up on migration. Old builds reject format 2. The reader accepts compatible legacy files. Older versions do not understand a suspended quest. Preserve the current version and ask players to export before moving between versions.
 
 For a 0.2 fallback, build a **separate copy** of the previous source with its storage key in src/vale/main.js changed from `veilfall.abbey.1` to `veilfall.rollback.02`. Keep that version visibly identified as temporary. In the current source tree, build and run `VEILFALL_CHROME=1 node tests/rollback.mjs /absolute/path/to/isolated-old/dist`. The rehearsal opens the fallback at the same local origin as a saved patrol, verifies byte-for-byte preservation, then restores the current version and verifies both battles.
 
@@ -33,4 +33,4 @@ The source repository and hosted playtest are public. No project-wide license ha
 
 The 0.3 desktop cold-load run on an Apple M3 Pro using Chrome and Metal recorded 11.382, 10.632, 10.834, 11.464 and 11.810 seconds. The median visit transferred 18,498,471 bytes through readiness. An earlier build blocking on material detail and distant architecture took 15.748 seconds at the median. These are local preview measurements under simulated network conditions. They do not predict every hosted visit.
 
-The automated rules checks include two 18-battle simulations and all 11 rigs. Browser coverage includes Chrome for the 3D game and Playwright Chromium and WebKit for Classic. Resizing a browser cannot qualify a physical phone. Outstanding checks include the five-minute frame and memory route on reference devices, 3D Safari and Firefox testing, independent self-hosting and encounter creation, and human playthroughs. Use [the playtest sheet](PLAYTEST.md) to record results.
+The automated rules checks include two 18-battle simulations, seven additional camp battles on the exploration route, all 20 die orientations and all 11 rigs. Browser coverage includes Chrome for the 3D game and Playwright Chromium and WebKit for Classic. Resizing a browser cannot qualify a physical phone. Outstanding checks include the five-minute frame and memory route on reference devices, 3D Safari and Firefox testing, independent self-hosting and encounter creation, and human playthroughs. Use [the playtest sheet](PLAYTEST.md) to record results.

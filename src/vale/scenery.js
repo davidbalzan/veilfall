@@ -175,8 +175,12 @@ export async function assets(state, report) {
       later.push(async () => {
         const texture = await load(name)
         if (released) return
-        map.image = texture.image
-        for (const copy of detailCopies.get(map)) copy.needsUpdate = true
+        // WebGL texture storage is immutable once the 1px placeholder is uploaded.
+        for (const copy of detailCopies.get(map)) {
+          copy.dispose()
+          copy.source = texture.source
+          copy.needsUpdate = true
+        }
       })
     }
   }

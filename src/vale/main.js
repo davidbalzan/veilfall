@@ -1,3 +1,6 @@
+import { campLabel, campScreen, finale } from './camp.js'
+import { returnHome } from './expeditions.js'
+import { chapters, gear, wearing } from './story.js'
 import { questText, returnFromPatrol } from './reedford.js'
 import { campaignStore, key, generator } from './saves.js'
 import { manageCampaign } from './files.js'
@@ -33,6 +36,7 @@ import {
   train,
   buy,
   damageProfile,
+  healing,
 } from './campaign.js'
 const $ = (q) => document.querySelector(q)
 const dialog = $('dialog')
@@ -57,12 +61,13 @@ function camera(x, z) {
   reticle.style.top = (100 * z) / s.map.height + '%'
 }
 const prefs = {
+  miniature: true,
   motion: !matchMedia('(prefers-reduced-motion: reduce)').matches,
   sound: true,
   low: innerWidth < 720,
 }
 const preferences = read(key + '.prefs', {})
-for (const name of ['motion', 'sound', 'low', 'guide', 'narration', 'ambience', 'effects'])
+for (const name of ['miniature', 'motion', 'sound', 'low', 'guide', 'narration', 'ambience', 'effects'])
   if (typeof preferences[name] === 'boolean') prefs[name] = preferences[name]
 if (Number.isInteger(preferences.heardMission)) prefs.heardMission = preferences.heardMission
 prefs.guide ??= true
@@ -183,7 +188,7 @@ function targetSummary(pos) {
   const name = v.name + ' · ' + v.hp + ' HP'
   if (v.ally) {
     const healed = allies(s).filter((w) => dist(w.pos, pos) <= 2)
-    const total = healed.reduce((sum, w) => sum + Math.min(w.max - w.hp, 8 + s.perks[2].power), 0)
+    const total = healed.reduce((sum, w) => sum + Math.min(w.max - w.hp, healing(s)), 0)
     return [name, '+' + total + ' HP across ' + healed.length + (healed.length === 1 ? ' ally' : ' allies')]
   }
   let detail = damageText(v, mode)
@@ -250,7 +255,7 @@ function hud() {
     `<span class="eyebrow">Round ${s.round}</span><b>${{ party: 'Your turn', enemy: 'Enemy turn', won: 'Victory', lost: 'Defeat' }[s.phase]}</b>`
   $('nav').innerHTML =
     (s.reserve
-      ? tool('retreat?', 'RotateCcw', 'Retreat to Reedford')
+      ? tool('retreat?', 'RotateCcw', s.sideId ? 'Return to camp' : 'Retreat to Reedford')
       : '<button data-action="explore"  aria-label="Explore world" title="Explore world (M)">' +
         icon('Globe') +
         ' <span>World</span></button>') +
@@ -280,7 +285,7 @@ function hud() {
     'Strike within ' + u.range + ' tiles · ' + u.damage + ' base damage',
     profiles[u.type][7],
     'Block 4 damage per hit until next round',
-    'Spend one potion to heal 10 HP',
+    wearing(s, u, 'charm') ? 'Spend one potion to heal 15 HP' : 'Spend one potion to heal 10 HP',
   ]
   $('#actions').innerHTML =
     `<div class="actor">${u.name} <i>◆</i> ${u.role}</div><div class="abilities">${actions
@@ -338,7 +343,9 @@ function journal() {
     <div class="chapter"><h3>Objective</h3><strong>${objective(s)}</strong>
     <p>${mission(s).story}</p>
     ${s.reserve ? '' : option('readStory', !prefs.sound ? 'Sound off in Settings' : audio.speaking ? 'Stop narration' : 'Play narration', 'alt', !prefs.sound)}
-    <h3>The Bell at Reedford</h3><p>${s.reserve ? 'Finish the patrol or retreat to the ferry. Your campaign is safe.' : questText(s)}</p>
+    ${!s.reserve ? option('camp', campLabel(s), 'alt') : ''}
+    ${s.index === 5 && !s.reserve ? '<p>Break Osric’s crown, then spread out. His echo hits heroes next to his target for 4 damage. The Dunmere bell can silence it.</p>' : ''}
+    <h3>${s.sideId ? 'Expedition' : 'The Bell at Reedford'}</h3><p>${s.sideId ? 'Win or retreat to return to camp.' : s.reserve ? 'Finish the patrol or retreat to the ferry. Your campaign is safe.' : questText(s)}</p>
     ${!s.reserve && (s.index < 6 || s.journey?.reedford) ? option('visit', 'Open world', 'alt') : ''}
     </div>
     <div class="list"><h3>Party</h3>${s.units.map((v, i) => (i === 3 ? '<h3>Enemies</h3>' : '') + row((v.ally ? badge(v) : icon(v.boss ? 'Skull' : 'Swords')) + v.name + (v.boss ? ' ♛' : ''), v.hp ? v.hp + '/' + v.max + ' HP · ' + v.damage + ' damage' : 'Fallen')).join('')}</div>
@@ -381,7 +388,8 @@ function rules() {
         '<p><strong>' + u.name + ' · ' + profiles[u.type][6] + '</strong><br>' + profiles[u.type][7] + '</p>',
     )
     .join('')}
-  <h3>Win the battle</h3><p>End your turn to let enemies move and attack. Complete the objective in your journal or defeat all foes. Tap a golden shrine tile to move onto it. Heroes return at full health each battle. Earn one upgrade after each victory.</p>
+  <h3>Win the battle</h3><p>End your turn to let enemies move and attack. Complete the journal objective even after the last foe falls. Hold a rune by ending three rounds on it. Tap a golden shrine tile to move onto it. Heroes return at full health each battle. Earn one upgrade after each victory.</p>
+  <h3>Visit camp</h3><p>Open camp from Victory or press C before your first action after training. Shop, equip your heroes and pursue companion quests. Wolves attack in packs for +2 damage. On even rounds, a grave cantor can heal a wounded ally within four tiles for 5 HP.</p>
   <h3>Explore the world</h3><p>Press M or choose World to travel the campaign road. Tap the terrain or use WASD. Discover ruins to earn two gold each. Resume battle returns you to this turn.</p>
   <h3>Look around</h3><p>Drag to orbit. Zoom with the wheel or pinch. Pan with right drag or tap the minimap. Select the map icon to preview other battlefield layouts. Use the eye to inspect your hero and the compass to reset. Keys 1–5 select actions, H cycles heroes, Tab moves focus, Space ends the turn and Escape cancels targeting.</p></div>
   ${option('close', title.open ? 'Main menu' : 'Back to battle', 'primary')}`,
@@ -468,6 +476,7 @@ function settings() {
     ambience: 'Wind',
     effects: 'Zap',
     motion: 'Sparkles',
+    miniature: 'Scan',
     low: 'Eye',
     guide: 'CircleHelp',
   }
@@ -479,6 +488,7 @@ function settings() {
       ['ambience', 'Ambience'],
       ['effects', 'Sound effects'],
       ['motion', 'Animations'],
+      ['miniature', 'Tilt-shift lens'],
       ['low', 'Lower resolution'],
       ['guide', 'First turn guide'],
     ]
@@ -505,6 +515,22 @@ function settings() {
 function finish() {
   if (s.reserve) {
     const won = s.phase === 'won'
+    if (s.sideId) {
+      const quest = mission(s)
+      return panel(
+        won ? 'Quest complete' : 'The party fell',
+        '<p>' +
+          (won
+            ? quest.reward + ' gold' + (quest.item ? ' · ' + gear[quest.item].name : '')
+            : 'Your campaign is safe. Retry or return to camp.') +
+          '</p>' +
+          (won ? '' : option('retry', 'Retry', 'alt') + option('blessing', 'Retry with blessing', 'alt')) +
+          option('returnRoad', won ? 'Collect and return' : 'Return to camp', 'primary') +
+          option('files', 'Campaign files', 'alt'),
+        quest.name,
+        true,
+      )
+    }
     return panel(
       won ? 'The bell rings again' : 'The watch holds',
       `<p>${won ? 'Mara opens the ferry. Collect ' + mission(s).reward + ' gold and return to your journey.' : 'Your main campaign is untouched. Retry this patrol or return to the road.'}</p>
@@ -522,19 +548,15 @@ function finish() {
       mission(s).name,
       true,
     )
-  if (s.index === battles.length - 1)
-    return panel(
-      'Dawn over the vale',
-      `<p>The dragon steps out of its burning shell. As the gate cools to black glass, a single bell rings at the abbey. This time it calls the living home.</p>
-    <strong>18 battles won · ${s.gold} gold</strong>${option('restart?', 'New campaign', 'primary')}${option('files', 'Campaign files', 'alt')}`,
-      'Campaign complete',
-      true,
-    )
+  if (s.index === battles.length - 1) return finale(s, option, panel)
   const v = s.units[trainee],
     perk = s.perks[trainee]
   panel(
     'Victory',
     `<p>${mission(s).name} cleared · ${s.gold} gold</p>
+  <p class="memory">${chapters[s.index]}</p>
+  ${option('camp', campLabel(s), 'alt')}
+  ${s.index === 5 ? '<p>Training now closes unfinished Vale quests.</p>' : ''}
   <h3>Choose a hero to train</h3>
   <div class="training">${s.units
     .slice(0, 3)
@@ -598,7 +620,7 @@ async function perform(action, pos) {
   }
   if (!unit().ap) cycle()
   else hud()
-  if (ev.roll) hint('d20 · ' + ev.roll + (ev.roll >= 18 ? ' · Critical hit' : ''), 1250)
+  if (ev.rolls) hint('d20 · ' + ev.rolls.map((r) => r.roll).join(' / '), 1250)
 }
 async function enemies() {
   busy = true
@@ -648,11 +670,16 @@ function command(key) {
     dialog.close()
     return explore()
   }
-  if (key === 'returnRoad' && s.reserve) return start(returnFromPatrol(s))
+  if ((key === 'camp' || key.startsWith('camp-')) && !s.reserve)
+    return campScreen(s, key, { option, panel, start, save, finish })
+  if (key === 'returnRoad' && s.reserve) {
+    if (!s.sideId) return start(returnFromPatrol(s))
+    return start(returnHome(s)).then(() => command('camp'))
+  }
   if (key === 'retreat?' && s.reserve)
     return panel(
-      'Retreat to Reedford?',
-      `<p>Leave this patrol without a reward. The main campaign keeps its progress.</p>${option('returnRoad', 'Retreat', 'primary')}${option('close', 'Stay', 'alt')}`,
+      s.sideId ? 'Return to camp?' : 'Retreat to Reedford?',
+      `<p>Leave this battle without a reward. The main campaign keeps its progress.</p>${option('returnRoad', 'Retreat', 'primary')}${option('close', 'Stay', 'alt')}`,
     )
   if (key === 'readStory') {
     if (audio.speaking) return audio.stopVoice()
@@ -814,6 +841,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') return command('commit')
     return command(e.key === 'ArrowLeft' ? 'previousTarget' : 'nextTarget')
   }
+  if (e.code === 'KeyC' && !s.reserve && s.phase === 'party') return command('camp')
   if (e.code === 'KeyM' && s.phase === 'party') return explore()
   if (e.code === 'Escape') {
     mode = 'auto'
@@ -871,6 +899,7 @@ async function explore() {
     document.body.classList.add('roaming')
     leaveTravel = await travel({
       renderer: world.renderer,
+      draw: world.draw,
       container,
       state: s,
       prefs,

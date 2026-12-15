@@ -1,10 +1,10 @@
 {
   "name": "veilfall",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Veilfall • Three-act 3D tabletop campaign",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "verify": "npm test && npm run check:encounter && npm run build && node tests/menu.mjs && node tests/board.mjs && node tests/travel.mjs && node tests/audio.mjs && node tests/check.mjs && node tests/files.mjs && node tests/reedford.mjs",
+    "verify": "npm test && npm run check:encounter && npm run build && node tests/menu.mjs && node tests/board.mjs && node tests/travel.mjs && node tests/audio.mjs && node tests/check.mjs && node tests/files.mjs && node tests/reedford.mjs && node tests/camp.mjs",
     "test:audio": "npm run build && node tests/audio.mjs",
     "dev": "vite",
     "build": "vite build",
@@ -16,7 +16,8 @@
     "test:quest": "npm run build && node tests/reedford.mjs",
     "check:encounter": "node scripts/check-encounter.mjs",
     "test:startup": "npm run build && node tests/startup.mjs",
-    "test:menu": "npm run build && node tests/menu.mjs"
+    "test:menu": "npm run build && node tests/menu.mjs",
+    "test:camp": "npm run build && node tests/camp.mjs"
   },
   "type": "module",
   "devDependencies": {

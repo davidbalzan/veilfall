@@ -1,3 +1,4 @@
+import { quests, wearing, gifted, known } from './story.js'
 import { patrol } from './encounters.js'
 import { generate, newSeed, dist, directions, canStep } from './terrain.js'
 export { dist } from './terrain.js'
@@ -169,12 +170,21 @@ export const skills = {
 export const allies = (s) => s.units.filter((u) => u.hp > 0 && u.ally)
 export const foes = (s) => s.units.filter((u) => u.hp > 0 && !u.ally)
 export const occupant = (s, pos) => s.units.find((u) => u.hp > 0 && u.pos === pos)
-export const mission = (s) => (s.reserve ? patrol : battles[s.index])
+export const mission = (s) =>
+  s.sideId ? quests.find((q) => q.id === s.sideId) : s.reserve ? patrol : battles[s.index]
+const isKing = (s) => s.index === 5 && !s.reserve
+export const healing = (s) => 8 + s.perks[2].power + (wearing(s, s.units[2], 'glass') ? 4 : 0)
 export const objective = (s) =>
   ({
     clear: 'Defeat all enemies · ' + foes(s).length + ' left',
     seals: 'Light both shrines · ' + s.lit.length + ' / 2',
-    hunt: 'Defeat ' + s.units[3].name,
+    hunt: isKing(s)
+      ? s.crownBroken
+        ? known(s, 'discord')
+          ? 'Uncrowned · Echo silenced'
+          : 'Uncrowned · Spread out'
+        : 'Break the king’s crown'
+      : 'Defeat ' + s.units[3].name,
     hold: 'Hold the central rune · ' + s.held + ' / 3',
   })[mission(s).mode]
 
@@ -224,7 +234,10 @@ export function deploy(
   const b = mission(s)
   const map = generate(seed, index, b, kind)
   const units = [...heroes, ...b.types].map((t, i) => unit(t, map.starts[i], i, index, perks[i], b))
+  if (isKing(s)) units[3].name = 'King Osric'
   return {
+    ...(s.camp ? { camp: s.camp } : {}),
+    ...(s.sideId ? { sideId: s.sideId } : {}),
     seed,
     ...(s.journey ? { journey: s.journey } : {}),
     map,
@@ -305,9 +318,9 @@ function log(s, line) {
 function check(s) {
   if (!allies(s).length) s.phase = 'lost'
   else if (
-    !foes(s).length ||
-    s.lit.length === 2 ||
-    s.held >= 3 ||
+    (mission(s).mode === 'clear' && !foes(s).length) ||
+    (mission(s).mode === 'seals' && s.lit.length === 2) ||
+    (mission(s).mode === 'hold' && s.held >= 3) ||
     (mission(s).mode === 'hunt' && !s.units[3].hp)
   ) {
     s.phase = 'won'
@@ -319,6 +332,16 @@ function check(s) {
 function resolve(s, ev, v, amount) {
   const old = v.hp
   v.hp = Math.max(0, Math.min(v.max, old + amount))
+  if (isKing(s) && v.boss && !v.hp && !s.crownBroken) {
+    s.crownBroken = true
+    v.hp = Math.ceil(v.max / 2)
+    log(
+      s,
+      known(s, 'discord')
+        ? 'The village bell silences Osric’s echo.'
+        : 'Crown shattered · Osric’s echo strikes adjacent heroes. Spread out!',
+    )
+  }
   ev.changes.push({ id: v.id, delta: v.hp - old })
   log(
     s,
@@ -330,13 +353,47 @@ export function heightBonus(s, u, p) {
 }
 // Both the preview and the actual roll use the same modifiers. Previewing
 // never consumes a die roll, even when comparing several targets.
-export function damageProfile(s, u, v, mode) {
+export function damageProfile(s, u, v, mode, ap = u.ap) {
   const high = heightBonus(s, u, v.pos)
   const rush = mode === 'skill' && u.type === 'guard' ? 3 : 0
   const block = v.guard ? 4 : 0
-  const base = u.damage + high + rush - v.armor - block
+  const effects = []
+  const bonus = (test, value, name) => {
+    if (test) effects.push([value, name])
+  }
+  const gap = dist(u.pos, v.pos)
+  const armed = (id) => wearing(s, u, id),
+    clad = (id) => wearing(s, v, id)
+  bonus(armed('bow') && u.range > 1, 2, 'longbow')
+  bonus(armed('blade') && u.range === 1, 2, 'falchion')
+  bonus(armed('hook') && v.boss, 4, 'crown hook')
+  bonus(armed('eye') && high, 3, 'hawk’s eye')
+  bonus(armed('thorn') && v.hp < v.max, 2, 'briar knife')
+  bonus(armed('flint') && ap === 2, 2, 'millstone')
+  bonus(armed('maul') && v.stunned, 3, 'hammer')
+  bonus(armed('oath') && mode === 'skill', 2, 'witness ring')
+  bonus(armed('lamp') && u.hp === u.max, 2, 'lamp')
+  bonus(clad('cuirass'), -1, 'hide')
+  bonus(clad('scale') && v.hp * 2 < v.max, -3, 'fishscale')
+  bonus(clad('mail') && gap === 1, -2, 'river mail')
+  bonus(clad('coat') && gap > 1, -2, 'coat')
+  bonus(clad('seal') && v.guard, -1, 'seal')
+  bonus(u.type === 'ranger' && gifted(s, 'hunter') && v.hp * 2 < v.max, 3, 'hunter')
+  bonus(rush && gifted(s, 'vanguard'), 4, 'vanguard')
+  bonus(
+    v.type === 'guard' && gifted(s, 'bulwark') && allies(s).some((a) => dist(a.pos, v.pos) === 1),
+    -2,
+    'bulwark',
+  )
+  bonus(
+    u.type === 'wolf' && foes(s).some((w) => w !== u && w.type === 'wolf' && dist(w.pos, v.pos) === 1),
+    2,
+    'pack',
+  )
+  const base = u.damage + high + rush - v.armor - block + effects.reduce((sum, [amount]) => sum + amount, 0)
   const damage = (roll) => Math.max(1, base + (roll >= 18 ? 3 : roll <= 3 ? -1 : 0))
   const modifiers = [
+    ...effects.map(([n, name]) => (n > 0 ? '+' : '') + n + ' ' + name),
     high && '+2 high ground',
     rush && '+3 rush',
     v.armor && '−' + v.armor + ' armor',
@@ -345,11 +402,18 @@ export function damageProfile(s, u, v, mode) {
   return { min: damage(1), max: damage(20), damage, modifiers }
 }
 function hit(s, ev, u, v) {
-  const profile = damageProfile(s, u, v, ev.mode)
+  const profile = damageProfile(s, u, v, ev.mode, u.ap + 1)
   const roll = 1 + Math.floor(Math.random() * 20)
   ev.roll = roll
+  ev.rolls ??= []
+  ev.rolls.push({ target: v.id, roll })
   resolve(s, ev, v, -profile.damage(roll))
-  log(s, [u.name, 'd20 ' + roll + (roll >= 18 ? ' · Critical' : ''), ...profile.modifiers].join(' · '))
+  log(
+    s,
+    [u.name + ' → ' + v.name, 'd20 ' + roll + (roll >= 18 ? ' · Critical' : ''), ...profile.modifiers].join(
+      ' · ',
+    ),
+  )
 }
 function claim(s, u, ev) {
   if (s.map.springs.includes(u.pos) && !s.spent.includes(u.pos)) {
@@ -378,10 +442,10 @@ export function act(s, id, mode, pos) {
     log(s, u.name + ' braces for impact.')
   } else if (mode === 'potion') {
     s.potions--
-    resolve(s, ev, u, 10)
+    resolve(s, ev, u, wearing(s, u, 'charm') ? 15 : 10)
   } else if (mode === 'attack') hit(s, ev, u, v)
   else if (mode === 'skill') {
-    u.cd = 3
+    u.cd = (u.type === 'ranger' && gifted(s, 'quick')) || (u.type === 'seer' && gifted(s, 'tide')) ? 2 : 3
     if (u.type === 'guard') {
       ev.path = dashRoute(s, u, pos)
       if (ev.path.length) u.pos = ev.path.at(-1)
@@ -391,7 +455,11 @@ export function act(s, id, mode, pos) {
     } else if (u.type === 'ranger') {
       for (const w of foes(s)) if (dist(w.pos, pos) <= 1) hit(s, ev, u, w)
     } else {
-      for (const w of allies(s)) if (dist(w.pos, pos) <= 2) resolve(s, ev, w, 8 + s.perks[2].power)
+      for (const w of allies(s))
+        if (dist(w.pos, pos) <= 2) {
+          resolve(s, ev, w, healing(s))
+          if (gifted(s, 'sanctuary')) w.guard = true
+        }
     }
   }
   check(s)
@@ -427,6 +495,17 @@ export function enemyStep(s) {
     log(s, u.name + ' is stunned.')
     return ev
   }
+  if (u.type === 'lich' && !u.boss && s.round % 2 === 0) {
+    const patient = foes(s)
+      .filter((w) => w !== u && w.hp <= w.max - 5 && dist(u.pos, w.pos) <= 4)
+      .sort((a, b) => a.hp - b.hp)[0]
+    if (patient) {
+      ev.pos = patient.pos
+      resolve(s, ev, patient, 5)
+      log(s, 'Grave cantor · Mending hymn')
+      return ev
+    }
+  }
   const routes = paths(s, u, s.map.cells.length)
   const plans = allies(s)
     .map((target) => {
@@ -443,7 +522,13 @@ export function enemyStep(s) {
   ev.path = route.slice(0, u.speed)
   if (ev.path.length) u.pos = ev.path.at(-1)
   ev.pos = target.pos
-  if (dist(u.pos, target.pos) <= u.range) hit(s, ev, u, target)
+  if (dist(u.pos, target.pos) <= u.range) {
+    hit(s, ev, u, target)
+    if (u.boss && s.crownBroken && !known(s, 'discord')) {
+      for (const other of allies(s))
+        if (dist(other.pos, target.pos) === 1) resolve(s, ev, other, other.guard ? -1 : -4)
+    }
+  }
   check(s)
   return ev
 }

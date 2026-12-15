@@ -1,5 +1,12 @@
 # Veilfall releases
 
+## 0.5.0 · 15 December 2026 · The book of names
+
+- Roll enamel d20s on the battlefield, with individual results for each target, impact sounds and an instant reduced-motion mode. Added an optional tilt-shift lens to the battlefield and road.
+- Added story scenes across the campaign, three companion arcs, two markets, 16 pieces of equipment, six talents and three endings. Seven camp battles join the Reedford patrol in Act I.
+- Added a second phase for King Osric, pack attacks and mending hymns. Shrine and defense objectives remain active after clearing enemies.
+- Added a JSON adventure guide and save format 2. Existing format 1 campaigns are backed up and migrated.
+
 ## 0.4.0 · 15 December 2026 · The Fallen Abbey
 
 - Added an illustrated main menu with Continue, New Campaign, Load Campaign, How to Play, settings, credits and mute.

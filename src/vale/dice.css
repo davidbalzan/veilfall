@@ -1,0 +1,38 @@
+.cast {
+  position: absolute;
+  left: var(--edge);
+  top: 32%;
+  padding: 12px 24px;
+  color: #f8eaca;
+  background: linear-gradient(100deg, #071523f7, #0d3437ea);
+  border-block: 1px solid #d5ab61;
+  box-shadow: 0 6px 20px #01061073;
+  text-align: center;
+  font: 600 clamp(13px, 1.22vw, 21px)/1.44 var(--title);
+  pointer-events: none;
+}
+.cast.hostile {
+  background: linear-gradient(100deg, #130e1bf5, #451a1aea);
+}
+.cast span {
+  display: block;
+  color: #ffda8b;
+  font-size: 0.73em;
+  letter-spacing: 0.15em;
+}
+.cast b {
+  display: block;
+}
+.cast .crit {
+  color: #ffd175;
+  text-shadow: 0 0 14px #f59328;
+}
+@media (max-width: 700px) {
+  .cast {
+    left: 10px;
+    top: 24%;
+    padding: 7px 10px;
+    font-size: 12px;
+    max-width: 51vw;
+  }
+}

@@ -131,9 +131,24 @@ export function soundscape(prefs, onVoice) {
       }
     }
   }
-  async function cue(name) {
+  async function cue(name, bounce = 1) {
     if (!context || !prefs.sound || !prefs.effects || document.hidden) return
     const now = context.currentTime
+    if (name === 'die') {
+      // A short wooden tap and higher overtones decay with each bounce.
+      for (const frequency of [430, 1050, 1740]) {
+        const source = context.createOscillator(),
+          gain = context.createGain()
+        source.frequency.setValueAtTime(frequency + bounce * 39, now)
+        source.frequency.exponentialRampToValueAtTime(frequency * 0.62, now + 0.03)
+        gain.gain.setValueAtTime(0.085 / bounce, now)
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055)
+        source.connect(gain).connect(mix)
+        source.start(now)
+        source.stop(now + 0.06)
+      }
+      return
+    }
     if (name === 'step') {
       if (now - lastStep < 0.18) return
       lastStep = now

@@ -1,9 +1,10 @@
+import { validCamp, available, quests } from './story.js'
 import { battles, deploy, upgradeSave } from './campaign.js'
 import { geography, limit, span } from './expanse.js'
 import { passable, styles } from './terrain.js'
 
 export const key = 'veilfall.abbey.1'
-export const version = 1
+export const version = 2
 export const generator = 1
 export const maxBytes = 4 * 1024 * 1024
 const invalid = 'Invalid Veilfall campaign. The current save is unchanged.'
@@ -39,7 +40,7 @@ function journey(j) {
 // executable rules, character names, model URLs or its own battlefield geometry.
 function restore(raw, nested = false) {
   check(raw && typeof raw === 'object')
-  if (raw.version !== undefined && raw.version !== version)
+  if (raw.version !== undefined && raw.version !== 1 && raw.version !== version)
     fail('Unsupported save version. Keep this file and try the matching release.')
   if (raw.generator !== undefined && raw.generator !== generator)
     fail('Unsupported terrain version. Keep the original save.')
@@ -63,13 +64,26 @@ function restore(raw, nested = false) {
   check(integer(raw.gold, 0, 1e8) && integer(raw.stock, 0, 4) && integer(raw.potions, 0, raw.stock + 2))
   check(raw.wins === raw.index + Number(raw.phase === 'won' && !raw.reserve))
   if (raw.departure !== undefined) check(flag(raw.departure))
+  if (raw.sideId !== undefined) check(raw.reserve && typeof raw.sideId === 'string')
   if (raw.reserve) {
     check(!nested && !raw.journey && !raw.departure)
     raw.reserve = restore(raw.reserve, true)
     const home = raw.reserve
-    check(
-      home.index < 6 && home.departure && home.journey?.active && home.journey.reedford?.stage === 'tracked',
-    )
+    check(same(home.camp, raw.camp))
+    if (raw.sideId !== undefined)
+      check(
+        available(
+          home,
+          quests.find((q) => q.id === raw.sideId),
+        ),
+      )
+    else
+      check(
+        home.index < 6 &&
+          home.departure &&
+          home.journey?.active &&
+          home.journey.reedford?.stage === 'tracked',
+      )
     check(
       home.index === raw.index &&
         home.gold === raw.gold &&
@@ -77,7 +91,12 @@ function restore(raw, nested = false) {
         same(home.perks, raw.perks),
     )
   }
+  check(validCamp(raw))
   const s = deploy(raw, raw.seed, raw.map.kind)
+  if (raw.crownBroken !== undefined) {
+    check(raw.index === 5 && !raw.reserve && raw.crownBroken === true)
+    s.crownBroken = true
+  }
   check(same(s.map, raw.map) && same(s.runes, raw.runes))
   check(Array.isArray(raw.units) && raw.units.length === s.units.length)
   const taken = new Set()
@@ -169,7 +188,7 @@ export function campaignStore(storage) {
       return
     }
     const original = JSON.parse(last)
-    if (original.version === undefined) {
+    if (original.version !== version) {
       try {
         const name = original.map ? backupKey : key + '.original'
         storage().setItem(name, last)

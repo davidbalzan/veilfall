@@ -1,14 +1,22 @@
-# Veilfall · 0.4.0
+# Veilfall · 0.5.0
 
-A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three heroes cross the Hollow Vale, the White March, and the Cinder Throne in 18 battles. All 3D models, materials, lights, fonts and effects run locally.
+A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three heroes cross the Hollow Vale, the White March, and the Cinder Throne in 18 main battles. The first act has eight optional encounters, including the Reedford patrol. All 3D models, materials, lights, fonts and effects run locally.
 
-[Play the campaign](https://veilfall.davidbalzan.com/) · [Release guide](docs/RELEASE.md) · [Changelog](CHANGELOG.md) · [Contributor guide](CONTRIBUTING.md)
+[Play the campaign](https://veilfall.davidbalzan.com/) · [Watch a tabletop roll](previews/tabletop.mp4) · [Release guide](docs/RELEASE.md) · [Changelog](CHANGELOG.md) · [Contributor guide](CONTRIBUTING.md)
 
 [Draft product requirements](./PRD.md) · [PDF edition](./Veilfall-PRD.pdf)
 
 ## Start
 
 Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open the local address Vite prints. The default page opens the title menu. The earlier illustrated prototype lives at [classic.html](./classic.html) and keeps a separate save.
+
+## New in the Hollow Vale
+
+- Attack to roll a 3D d20 on the terrain. Each target gets its own roll. A roll of 1–3 subtracts one damage, 4–17 keeps base damage, and 18–20 adds three. Read the result beside the board or in **Journal → Battle log**. Turning off Animations gives instant results. **Settings → Tilt-shift lens** controls the miniature effect in battle and on the road. Overhead view stays sharp.
+- After the Abbey, choose **Visit camp** before training. During battle use **C** or the journal to read previous decisions. Trading, conversations and quests are available at victory or before spending an action after training. Equip purchases from the shared pack. Each hero can carry one weapon, one piece of armor and one relic. Selecting a worn item transfers it or unequips it.
+- Ask about the fourth bowl, the deserter’s colours and the girl in the well. Each hero can earn one of two talents. Return to camp after side battles for new conversations. Explore the Reedford ferry route in World before finishing the Vale. Training after the king closes all remaining Vale quests.
+- The first act includes camp visits to Ashwick and Dunmere. The travelling merchants stay available in later acts. Final choices are saved permanently. Export before deciding to revisit a different outcome.
+- The original spoken mission briefings remain. Additional conversations, chapter scenes and endings are text. The new build reads older campaigns and backs up format 1 before writing format 2.
 
 ## Title menu
 
@@ -23,8 +31,8 @@ Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open t
 - Choose **Move**, **Strike** or a skill to preview legal targets. Use **←** and **→** or the on-screen arrows, then confirm with **Enter** or the named action button. **Escape** or **×** cancels for free. Clicking a highlighted target directly still performs the action immediately.
 - The gold marker shows the selected target. Damage ranges include elevation, Shield Rush, armor and Guard before the target's remaining HP caps the loss. Starfall shows the primary target's range and the number of nearby foes hit. Renew shows total healing across affected allies.
 - Click a hero or portrait, then a tile or enemy. Each hero can spend two actions per turn. Click a command to preview the legal targets. A single enemy can be targeted multiple times.
-- Aelira can hit a cluster with Starfall. Garran can rush and stun an enemy. Lyra can heal the group around a friendly target. Skills recharge in three rounds.
-- End your turn to let opponents act. Win by clearing the board or completing the objective. Land on both gold shrines for a seals mission. On a hold mission, occupy the central rune at the end of three rounds. In a hunt, defeating the crowned enemy wins immediately.
+- Aelira can hit a cluster with Starfall. Garran can rush and stun an enemy. Lyra can heal the group around a friendly target. Skills normally recharge in three rounds.
+- End your turn to let opponents act. Complete the displayed objective even if the enemies are gone. Land on both gold shrines for a seals mission. On a hold mission, occupy the central rune at the end of three rounds. In a hunt, defeat the crowned enemy. King Osric has a second phase.
 - Upgrade a hero between battles. The party also gains health over the campaign. Spend 30 gold for another potion at the start of every future battle.
 - The journal shows story, stats, the battle log and campaign progress. The settings menu controls sound, motion, resolution, retries and access to the main menu. The game saves locally for the current browser and site.
 
@@ -76,14 +84,14 @@ Use the eye icon to watch a selected hero up close. **Settings → Animations** 
 
 ## Development
 
-- For a development pass, choose one outcome from [the PRD](./PRD.md), implement it with a regression check, then run `npm run verify`. This runs the unit tests, builds once and exercises the board, world travel, audio, Classic, portable saves and Reedford in sequence. Install the browsers once with `npx playwright install chromium webkit`. Review captures in `test-results/` for visual changes.
+- For a development pass, choose one outcome from [the PRD](./PRD.md), implement it with a regression check, then run `npm run verify`. This runs the unit tests, builds once and exercises the board, world travel, audio, Classic, portable saves, Reedford and camp in sequence. Install the browsers once with `npx playwright install chromium webkit`. Review captures in `test-results/` for visual changes.
 - `npm run build` creates a static production app in `dist/`. Use `npm run preview` to serve it.
 - `npm test` checks 3,888 generated battlefields, camera picking and terrain on 54 landscapes, all 11 character rigs, two full campaigns, save migration and combat rules. Install Chromium with `npx playwright install chromium` for `npm run test:browser`, which exercises the production game with software WebGL. It uses saved battle fixtures to check transitions and late encounters. The classic mode has separate browser checks with `npm run test:classic`.
 - `npm run test:travel` exercises region crossings, exploration rewards, reloads, mobile resizing, keyboard travel, return to combat and optional travel after a victory in Chromium.
 - `npm run test:audio` exercises audio playback, narration controls, saved preferences and world mute in Chromium.
 - `npm run test:menu` exercises the opening, keyboard controls, settings, narration, returning to the title and continuing a save.
 - `npm run test:files` and `npm run test:quest` isolate the save and Reedford browser checks. Set `VEILFALL_CHROME=1` to run the 3D suites on installed Google Chrome with GPU acceleration. The default uses Playwright Chromium with software WebGL support.
-- `npm run check:encounter` checks Reedford against 160 generated layouts. See [Contributing](CONTRIBUTING.md) to try a different encounter.
+- `npm run check:encounter` checks the story and eight encounters across 192 generated layouts each. See [Writing a Vale adventure](docs/ADVENTURES.md) to create a conversation and follow-up battle. See [Contributing](CONTRIBUTING.md) to try a different encounter.
 - [World generation](src/vale/expanse.js) defines the landscape, sites and active window. [Regions](src/vale/regions.js) creates and disposes terrain and scenery. [Travel](src/vale/travel.js) handles overland controls, camera, map and party.
 - [Campaign rules](src/vale/campaign.js) contain the encounters, AI, movement and progression. [Board](src/vale/board.js) handles camera, selection and animation. [Terrain](src/vale/terrain.js) builds the seeded battlefields. [Landscape](src/vale/landscape.js) generates the slopes, shorelines and paths. [Scenery](src/vale/scenery.js) assembles the environments. [Rig](src/vale/rig.js) binds skeletons and computes poses for the character meshes. [UI](src/vale/main.js) handles saves, turns and controls.
 - [3D asset credits](ASSETS.md) list the sources for the models and materials. The original prototype has its own [notes and rules credits](CLASSIC.md).

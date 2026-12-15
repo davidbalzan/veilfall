@@ -513,7 +513,7 @@
     align-items: center;
   }
   .company img {
-    grid-row: 1/4;
+    grid-row: 1/5;
     width: 21vw;
     margin: auto;
   }

@@ -94,6 +94,7 @@ function atlas(canvas, land, j, mission, nearby, goal, yaw) {
 
 export async function travel({
   renderer,
+  draw,
   container,
   state,
   prefs,
@@ -610,7 +611,7 @@ export async function travel({
     if (dirty || (moving && now - lastHud > 180) || (wasMoving && !moving) || lastHud < 0)
       updateHud(now, nearby(3))
     updatePins()
-    renderer.render(scene, camera)
+    draw(scene, camera)
     wasMoving = moving
     dirty = !!pending
   }

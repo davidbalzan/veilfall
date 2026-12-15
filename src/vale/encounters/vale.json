@@ -1,0 +1,380 @@
+{
+  "hooks": {
+    "ranger": "Aelira keeps a second bowl for a little brother no one remembers.",
+    "guard": "Garran was stripped of his rank for deserting a war that never happened.",
+    "seer": "Lyra hears the dead. Last night one of them spoke in her voice."
+  },
+  "chapters": [
+    "The sexton knows every grave by touch. He looks straight through the three of you, his oldest friends. At supper three chairs are gone. Under the table someone has scratched a fourth name into the oak. Aelira runs her thumb over it. “Kit.”",
+    "The thorns draw back from a woman carrying a brazier. “Edren says those who hear the bells are already dead.” She touches Garran’s warm cheek, then calls to the village. “Fetch blankets. Your keeper’s wrong again.”",
+    "Edren opens the stair with a cut across his palm. Each drop of blood becomes a year on the wall. A thousand years since the last natural death. “Your grandparents bought forever,” he says. Lyra watches a little girl disappear from a family portrait. “Who keeps paying?”",
+    "Inside the clapper are thousands of milk teeth. Each bears a name. Edren admits the bells collect a generation’s memories to mend the Veil. This spring the collectors ran out of small things to take. Entire villages have gone missing.",
+    "The choir falls silent one voice at a time. The last belongs to the king in the pass. “I tried to stop the toll. The keeper put this crown on me.” Edren has already packed. Beneath his bedroll lies a second crown, still warm.",
+    "The king dies with relief. On the reverse of the pass key Garran reads the original oath. “Until the last witness consents.” All three of your signatures are there. The ink is a thousand years old. Edren has taken the north road.",
+    "The wheels grind out strips of birch bark covered in your handwriting. Every hundred years you have come north. Every hundred years you have asked to forget the journey home.",
+    "Tied to the arrow is an invitation addressed to Lyra by her first title, Witness of the Gate. She folds it small enough to swallow. “This time, I want to know what I did.”",
+    "At the beacon a court page pours tea for four. The empty chair is for a dragon. The page carries its cup down a mile of stairs every morning and brings it back cold.",
+    "The sentinel’s heart holds a receipt for one immortal kingdom. The court paid with a promise to share the burden. When the first winter came, they struck their own names off the pact.",
+    "“Veyr,” whispers Lyra. For a moment every pane of ice is an eye. The dragon knows her. “You used to bring me tea. You said you would come back before it cooled.”",
+    "The regent’s empty skin is stitched from petitions to end the pact. Edren’s is the oldest. He begged for his daughter’s face back. Next to it, in his own hand, is an order to take another village.",
+    "In the burning city are street signs from home. Every street the bells swallowed is here, still warm from the day its people left. A kettle whistles behind a bricked-up door.",
+    "The word of release is a question. “Do you consent?” Lyra remembers asking it of Veyr, then striking the bell before he could answer.",
+    "Garran inks your names on each other’s hands. Ahead, Edren has written his daughter’s name a hundred times. Halfway up the stair it changes. He cannot remember which one is hers.",
+    "Edren sets the crown down. “One more village and I’d have known her.” Lyra takes his hand. For a moment the keeper remembers enough to cry. His last breath sounds like the first bell.",
+    "Beyond the locks Veyr is holding the breach closed with his own body. Every stolen year burns on his scales. To hear his answer you must break the shell without sealing him inside it again.",
+    "Veyr uncurls. “I gave you one winter to bury your children. You took a thousand years.” Lyra asks the old question and waits. “No,” says the dragon. “Now let me ask you.”"
+  ],
+  "scenes": [
+    {
+      "id": "bowl",
+      "after": 1,
+      "place": "Camp",
+      "speaker": "Aelira",
+      "hero": "ranger",
+      "title": "The fourth bowl",
+      "text": "“Kit used to tap his spoon twice for luck. Yesterday I caught myself doing it. If I stop, what’s left of him?” She holds out a bent spoon. From the orchard come two clear knocks.",
+      "choices": [
+        {
+          "id": "follow",
+          "label": "Answer with two knocks",
+          "reply": "A third knock. “Cheat,” she says, and laughs for the first time tonight. A line of small muddy footprints leads into the orchard."
+        },
+        {
+          "id": "listen",
+          "label": "Sit quietly and listen",
+          "reply": "The sound repeats. The last note is a birdcall, their private signal for danger. Aelira marks the orchard on your map."
+        }
+      ]
+    },
+    {
+      "id": "inn",
+      "after": 1,
+      "place": "Ashwick",
+      "speaker": "Nessa · Innkeeper",
+      "title": "A bed for a stranger",
+      "text": "Nessa has been making up a bed in the loft every night for eleven years. She has no idea why. In the pillowcase is an IOU to a boy named Kit. “If I pay you, will he know I tried?”",
+      "choices": [
+        {
+          "id": "shelter",
+          "label": "Keep the bed ready for him",
+          "reply": "Nessa hangs a green lamp in the window and lends you the coat from the peg. The sleeves have been let out four times.",
+          "item": "coat"
+        },
+        {
+          "id": "rent",
+          "label": "Take the money for the search",
+          "reply": "She counts the coins out twice. “If you find him, tell him I kept my word.” The loft goes to the next family off the road.",
+          "gold": 12
+        }
+      ]
+    },
+    {
+      "id": "trail",
+      "after": 2,
+      "place": "Camp",
+      "speaker": "Aelira",
+      "hero": "ranger",
+      "title": "Two taps for luck",
+      "requires": ["orchard"],
+      "text": "Kit’s trail ends in a hollow tree. Inside, a boy carved a map of the valleys he saved by giving up his name. A small hand reaches out of the bark. “I can come home if someone takes my watch.”",
+      "choices": [
+        {
+          "id": "carry",
+          "label": "Share the watch · Quickdraw",
+          "reply": "You take turns sleeping beside the tree. At dawn Kit steps out, eleven years old and furious that Aelira has grown taller.",
+          "epilogue": "Kit gets the first bowl at every supper. He always asks for seconds.",
+          "talent": "quick"
+        },
+        {
+          "id": "sentinel",
+          "label": "Let Kit guard the valley · Hunter",
+          "reply": "Aelira nails a small door into the trunk. “Then I’ll come here every Sunday.” Two knocks. She waits for the third.",
+          "epilogue": "Every Sunday the orchard echoes with the sound of wooden spoons.",
+          "talent": "hunter"
+        }
+      ]
+    },
+    {
+      "id": "standard",
+      "after": 2,
+      "place": "Ashwick",
+      "speaker": "Garran",
+      "hero": "guard",
+      "title": "The deserter’s colours",
+      "text": "A bolt of cloth on the tailor’s bench bears Garran’s regimental colours. “I broke ranks to lead six children out of the flood. My captain ordered us to hold the bridge. They tried me for cowardice. Then they asked me which bridge.”",
+      "choices": [
+        {
+          "id": "march",
+          "label": "Raise the colours in the square",
+          "reply": "Six adults step out of the crowd. They cannot name him, but they know his marching song. They show you the ford."
+        },
+        {
+          "id": "shroud",
+          "label": "Cut shrouds for the missing",
+          "reply": "The tailor keeps one strip. “They buried your company under the ford. Tie this where the water turns.”"
+        }
+      ]
+    },
+    {
+      "id": "roll",
+      "after": 3,
+      "place": "Camp",
+      "speaker": "Garran",
+      "hero": "guard",
+      "title": "Roll call",
+      "requires": ["ford"],
+      "text": "The muster book lists the children as casualties and the company as heroes. The last page has room for a correction. “My captain was my father,” Garran says. “He carried the smallest one the last mile.”",
+      "choices": [
+        {
+          "id": "truth",
+          "label": "Record the disobedience · Bulwark",
+          "reply": "He writes every order, every name and the exact moment his father laid down his sword. The ink finally dries.",
+          "epilogue": "At the rebuilt bridge six families teach their children when to disobey.",
+          "talent": "bulwark"
+        },
+        {
+          "id": "pardon",
+          "label": "Honour the rescue · Vanguard",
+          "reply": "He puts six little handprints where the royal seal should go. “Let them try us together.”",
+          "epilogue": "Garran’s company marches home under a banner of six small hands.",
+          "talent": "vanguard"
+        }
+      ]
+    },
+    {
+      "id": "well",
+      "after": 3,
+      "place": "Dunmere",
+      "speaker": "Lyra",
+      "hero": "seer",
+      "title": "The girl in the well",
+      "text": "The villagers lower empty jars and pull them up full of someone else’s childhood. A girl in the water mouths Lyra’s words a heartbeat before she speaks. “Ask her what I was before I was me.”",
+      "choices": [
+        {
+          "id": "ask",
+          "label": "Ask the girl her name",
+          "reply": "“I was the first Lyra. You’re the tenth.” The rope goes taut. The girl is pulling you down to the cistern."
+        },
+        {
+          "id": "draw",
+          "label": "Bring up the last jar",
+          "reply": "Inside the jar a very old Lyra strikes a bell with a human bone. A stone stair spirals down the cistern."
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "after": 4,
+      "place": "Camp",
+      "speaker": "Lyra",
+      "hero": "seer",
+      "title": "The tenth witness",
+      "requires": ["cistern"],
+      "text": "“I built the Veil. Every century I gave my memories to a child so I would never have to answer for it.” At her feet, nine little girls wait to see what the tenth will do.",
+      "choices": [
+        {
+          "id": "accept",
+          "label": "Take their memories back · Sanctuary",
+          "reply": "Lyra takes nine small hands in turn. “Tell me everything. Start with the good days.”",
+          "epilogue": "Lyra writes nine books. The first opens with a recipe for pear cake.",
+          "talent": "sanctuary"
+        },
+        {
+          "id": "release",
+          "label": "Let the girls go · Tidecaller",
+          "reply": "The girls run off laughing. Lyra keeps the empty jars. “I’ll have to learn it all the hard way.”",
+          "epilogue": "There is no eleventh witness. Lyra takes up pottery in Dunmere.",
+          "talent": "tide"
+        }
+      ]
+    },
+    {
+      "id": "tithe",
+      "after": 3,
+      "place": "Dunmere",
+      "speaker": "Senn · Bell founder",
+      "title": "A village of brass",
+      "text": "Senn has cast a bell from the wedding rings of everyone in Dunmere. “A false note will crack the king’s crown. Or melt it down and we can buy grain for winter.”",
+      "choices": [
+        {
+          "id": "discord",
+          "label": "Keep the bell · Silence the king’s echo",
+          "reply": "Senn tunes the lip with a file. “Strike it when his crown breaks. Keep your distance until then.”"
+        },
+        {
+          "id": "grain",
+          "label": "Feed the village · Take the founder’s fee",
+          "reply": "The grain arrives before the first frost. The king will still be able to strike several heroes at once.",
+          "gold": 18
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "after": 4,
+      "place": "Ashwick",
+      "speaker": "Nessa · Innkeeper",
+      "title": "A roof of paper",
+      "requires": ["archive"],
+      "text": "Nessa spreads the stolen ledgers across her roof. In the rain, ink runs between pages, tying whole families together. “Do I tell them what the bells took? Some have married twice.”",
+      "choices": [
+        {
+          "id": "publish",
+          "label": "Read the names in the square",
+          "reply": "Two husbands find one another in the crowd. A woman remembers her first child. By dawn the whole village has taken a turn reading.",
+          "item": "lamp"
+        },
+        {
+          "id": "private",
+          "label": "Leave a letter under each door",
+          "reply": "Some envelopes open that night. Others stay on the mantel for years. Nessa slips her brass seal into your pocket.",
+          "item": "seal"
+        }
+      ]
+    },
+    {
+      "id": "pact",
+      "after": 5,
+      "place": "Camp",
+      "speaker": "The fellowship",
+      "title": "A promise in three hands",
+      "requires": ["trail", "roll", "voice", "crypt"],
+      "text": "The ferry bell fits the hollow in the old contract. Three handprints appear beside a fourth, broad as a shield. “We can give Veyr a choice,” says Lyra. “But each of us will lose one memory we choose, forever.”",
+      "choices": [
+        {
+          "id": "vow",
+          "label": "Make the promise · Open a third path",
+          "reply": "Aelira chooses a summer, Garran a song, Lyra a face. They press their palms into the warm wax. One place remains for Veyr."
+        },
+        {
+          "id": "refuse",
+          "label": "Keep your memories · Forgo the third path",
+          "reply": "You feed the contract to the fire. “We will find a way to live with what we choose,” says Garran.",
+          "gold": 24
+        }
+      ]
+    }
+  ],
+  "battles": [
+    {
+      "id": "orchard",
+      "after": 1,
+      "place": "Ashwick",
+      "requires": ["bowl"],
+      "name": "The Knocking Orchard",
+      "story": "The trees tap out a warning. A pack of duskfangs is hunting the boy’s echo. Clear the grove before it catches his scent.",
+      "mode": "clear",
+      "types": ["wolf", "wolf", "bone"],
+      "terrain": 2,
+      "reward": 8,
+      "act": 0,
+      "item": "thorn"
+    },
+    {
+      "id": "mill",
+      "after": 1,
+      "place": "Ashwick",
+      "requires": ["inn"],
+      "name": "The Mill at Midnight",
+      "story": "The dead grind flour for a village that vanished. Light both banks to turn the wheel against the current and bring the miller home.",
+      "mode": "seals",
+      "types": ["shade", "bone", "wolf", "bone"],
+      "terrain": 0,
+      "reward": 10,
+      "act": 0,
+      "item": "flint"
+    },
+    {
+      "id": "ford",
+      "after": 2,
+      "place": "Ashwick",
+      "requires": ["standard"],
+      "name": "Six Pairs of Shoes",
+      "story": "Hold the ford for three rounds. Each time the lantern turns, two children cross the bridge in Garran’s memory.",
+      "mode": "hold",
+      "types": ["bone", "shade", "bone", "wolf"],
+      "terrain": 3,
+      "reward": 9,
+      "act": 0,
+      "item": "mail"
+    },
+    {
+      "id": "cistern",
+      "after": 3,
+      "place": "Dunmere",
+      "requires": ["well"],
+      "name": "The Ninth Echo",
+      "story": "The cantor below the well is singing Lyra’s childhood backwards. Break its hold before she forgets how to speak.",
+      "mode": "hunt",
+      "types": ["lich", "shade", "wolf", "bone"],
+      "terrain": 5,
+      "reward": 11,
+      "act": 0,
+      "item": "glass"
+    },
+    {
+      "id": "archive",
+      "after": 3,
+      "place": "Dunmere",
+      "requires": ["mill"],
+      "name": "The Flooded Archive",
+      "story": "The miller kept a second set of books. Awaken both reading lamps beneath the old court to see the names written in river water.",
+      "mode": "seals",
+      "types": ["troll", "wolf", "wolf", "shade", "bone"],
+      "terrain": 1,
+      "reward": 12,
+      "act": 0
+    },
+    {
+      "id": "quarry",
+      "after": 4,
+      "place": "Dunmere",
+      "requires": ["tithe"],
+      "name": "The Bronze Quarry",
+      "story": "A sentinel made of stolen wedding rings has followed Senn home. Destroy its heart and return the metal to the forge.",
+      "mode": "hunt",
+      "types": ["golem", "lich", "bone", "shade"],
+      "terrain": 4,
+      "reward": 14,
+      "act": 0,
+      "item": "maul"
+    },
+    {
+      "id": "crypt",
+      "after": 4,
+      "place": "Reedford",
+      "ferry": true,
+      "name": "The Drowned Crypt",
+      "story": "The ferry reveals a tomb under the landing. Hold the inscription for three rounds while Mara takes a rubbing of the original pact.",
+      "mode": "hold",
+      "types": ["lich", "troll", "bone", "shade", "wolf"],
+      "terrain": 5,
+      "reward": 16,
+      "act": 0,
+      "item": "oath"
+    }
+  ],
+  "endings": [
+    {
+      "id": "restore",
+      "label": "Restore the Veil",
+      "cost": "Keep death at bay. The bells will take another generation of memories.",
+      "name": "A familiar stranger",
+      "text": "The bells resume. A thousand hospital beds empty before noon. On the ferry Mara greets you with the easy kindness she offers every stranger. In her pocket is a folded note in her own hand. Pay their fare. You owe them everything."
+    },
+    {
+      "id": "break",
+      "label": "Destroy the Veil",
+      "cost": "Return every stolen memory. Everyone must face death again.",
+      "name": "The first funeral",
+      "text": "The first to die is a gardener of nine hundred years. So many people remember him that the procession takes three days to pass his gate. Veyr digs the grave with one claw. In spring, the children plant beans there."
+    },
+    {
+      "id": "rewrite",
+      "label": "Rewrite the pact",
+      "cost": "Give up three chosen memories. Let every soul choose whether to cross.",
+      "name": "A fourth hand",
+      "text": "Veyr presses a claw into the wax. The gate swings both ways. Aelira forgets a summer, Garran a song, Lyra a face. On the road home a dragon asks if he can walk with you. Lyra moves over to make room for a stranger."
+    }
+  ]
+}
