@@ -58,7 +58,8 @@ export function miniatureLens(renderer) {
   quad.frustumCulled = false
   const lensCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   let target
-  return (scene, camera, enabled, low, overhead = false, focus = 0) => {
+  return (scene, camera, enabled, sampleCount, overhead = false, focus = 0) => {
+    const low = sampleCount === 0
     const blur = enabled && !overhead
     if (!blur && !focus) {
       if (!enabled && target) {
@@ -69,7 +70,7 @@ export function miniatureLens(renderer) {
       return
     }
     renderer.getDrawingBufferSize(resolution)
-    const samples = low ? 0 : Math.min(2, renderer.capabilities.maxSamples)
+    const samples = Math.min(sampleCount, renderer.capabilities.maxSamples)
     if (!target || target.samples !== samples) {
       target?.dispose()
       target = new T.WebGLRenderTarget(resolution.x, resolution.y, {

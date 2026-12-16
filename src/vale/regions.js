@@ -230,9 +230,11 @@ export function regions(scene, land, lib) {
         ])
       }
     }
+    let grass
     for (const [type, instances] of Object.entries(entries)) {
       if (!instances.length) continue
       const mesh = new T.InstancedMesh(...prototypes[type], instances.length)
+      if (type === 'grass') grass = mesh
       instances.forEach(([m, c], k) => {
         mesh.setMatrixAt(k, m)
         if (c) mesh.setColorAt(k, c)
@@ -262,7 +264,7 @@ export function regions(scene, land, lib) {
       })
     }
     scene.add(group)
-    return { ground, group, sites }
+    return { ground, group, sites, grass }
   }
   function release({ group, ground }) {
     group.removeFromParent()

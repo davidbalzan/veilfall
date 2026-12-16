@@ -156,6 +156,37 @@ test('the warden braces through the shoulders and helmet and releases the pose',
   const idle = head.rotation.clone()
   pose(0, { guard: true })
   assert.ok(head.rotation.x > idle.x + 0.08 && spine.rotation.x > 0.16)
+  const held = spine.rotation.clone()
+  pose(0, { action: 'guard', progress: 1, guard: true })
+  assert.ok(spine.rotation.equals(held))
   pose(0, {})
   assert.ok(head.rotation.equals(idle))
+})
+
+test('action poses plant both ankles, animate hair and settle without residual motion', async () => {
+  for (const [type, action] of [
+    ['guard', 'rush'],
+    ['ranger', 'spell'],
+    ['seer', 'heal'],
+    ['troll', 'strike'],
+    ['wolf', 'strike'],
+  ]) {
+    const body = await figure(type)
+    const pose = rig(body, type)
+    const position = (name) => body.getObjectByName(name).getWorldPosition(new Vector3())
+    const feet = ['anklehind-1', 'anklehind1']
+    pose(0, {})
+    const start = feet.map(position)
+    const bones = body.getObjectByProperty('isSkinnedMesh', true).skeleton.bones
+    const rest = bones.map((b) => b.quaternion.clone())
+    for (let i = 1; i <= 60; i++) {
+      pose(0, { progress: i / 60, action })
+      for (const [j, key] of feet.entries())
+        assert.ok(position(key).distanceTo(start[j]) < 0.001, type + ' ' + key + ' at ' + i)
+      if (i === 32 && ['ranger', 'seer'].includes(type)) {
+        assert.ok(Math.abs(body.getObjectByName('tip1').rotation.x) > 0.04)
+      }
+    }
+    for (const [i, b] of bones.entries()) assert.ok(b.quaternion.angleTo(rest[i]) < 1e-6, type + ' ' + b.name)
+  }
 })

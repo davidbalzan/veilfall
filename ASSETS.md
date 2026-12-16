@@ -44,7 +44,9 @@ Three.js renders the 3D scene. The interface uses Lucide icons with Cinzel and A
 
 ## Campaign audio
 
-Generated with [ElevenLabs](https://elevenlabs.io/) on 15 December 2026. The 18 chapter recordings in `public/audio` use the corresponding mission stories from `src/vale/campaign.js`, voice George (JBFqnCBsd6RMkjVDRZzb) and Eleven Multilingual v2. The remaining 12 files use Eleven Sound Effects v2. Three loop continuously for the Vale, March and Cinders. Nine play for interactions, movement, combat, discoveries and battle outcomes.
+The 18 chapter recordings use the mission stories from `src/vale/campaign.js`, George (JBFqnCBsd6RMkjVDRZzb) and Eleven Multilingual v2. The original narration, environmental loops and selected sound effects came from [ElevenLabs](https://elevenlabs.io/) on 15 December 2026.
+
+The current mix includes 18 locally remastered readings, three stereo regional loops and 14 effects. [The offline sound script](scripts/sound.mjs) layers synthesized sounds with the original footsteps, impact, guard and spell recordings. The other cues use original synthesis. The motion preview uses this mix. The Suno themes stay separate.
 
 These recordings are separate from the CC0 model and texture collections. Keep the attribution and verify audio rights before any commercial reuse or open-source redistribution. See [ElevenLabs licensing guidance](https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends).
 

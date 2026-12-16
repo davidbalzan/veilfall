@@ -1,6 +1,6 @@
 import { tableDice } from './dice.js'
 import { miniatureLens } from './lens.js'
-import { rig } from './rig.js'
+import { rig, releaseAt, contactAt } from './rig.js'
 import * as T from 'three'
 import { waterline } from './landscape.js'
 import { passable } from './terrain.js'
@@ -35,7 +35,7 @@ const colors = { move: 0x5aded1, attack: 0xff6558, skill: 0xd9a0ff }
 const ray = new T.Raycaster(),
   ndc = new T.Vector2()
 const up = new T.Vector3(0, 1, 0)
-export function board(canvas, labels, interaction) {
+export function board(canvas, labels, interaction, graphics) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.12
@@ -44,7 +44,22 @@ export function board(canvas, labels, interaction) {
   const lens = miniatureLens(renderer)
   const dice = tableDice(labels, interaction.cue)
   let miniature = true
-  const draw = (scene, camera, overhead = false) => lens(scene, camera, miniature, low, overhead, dice.focus)
+  const draw = (scene, camera, overhead = false) =>
+    lens(scene, camera, miniature, graphics.profile.samples, overhead, dice.focus)
+  const meter = document.createElement('div')
+  meter.id = 'graphics-meter'
+  document.body.append(meter)
+  document.addEventListener('visibilitychange', graphics.reset)
+  function prepare(now) {
+    if (!document.hidden && document.body.classList.contains('ready')) graphics.sample(now)
+    if (renderer.getPixelRatio() !== graphics.ratio)
+      renderer.setDrawingBufferSize(canvas.clientWidth, canvas.clientHeight, graphics.ratio)
+    let reading = ''
+    if (graphics.calibrating) reading = 'Calibrating graphics…'
+    else if (showFps && graphics.fps) reading = graphics.fps + ' FPS'
+    else if (showFps && reduce) reading = 'FPS · Idle'
+    if (meter.textContent !== reading) meter.textContent = reading
+  }
   const camera = new T.PerspectiveCamera(36, 1, 0.1, 95)
   let scene,
     state,
@@ -64,7 +79,7 @@ export function board(canvas, labels, interaction) {
   let dirty = true,
     moving = null,
     paused = false,
-    low = false,
+    showFps = false,
     reduce = false
   const point = (p, y) => worldPoint(state.map, p, y)
   const base = () => {
@@ -96,8 +111,9 @@ export function board(canvas, labels, interaction) {
     dirty = true
     const w = canvas.clientWidth,
       h = canvas.clientHeight
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 0.85 : 1.5))
-    renderer.setSize(w, h, false)
+    if (!w || !h) return
+    graphics.resize(w, h, window.devicePixelRatio)
+    renderer.setDrawingBufferSize(w, h, graphics.ratio)
     camera.aspect = w / h
     camera.updateProjectionMatrix()
   }
@@ -285,6 +301,7 @@ export function board(canvas, labels, interaction) {
     highlight(0, 'move')
     cameraUpdate()
     await renderer.compileAsync(scene, camera)
+    graphics.reset()
     frame(performance.now())
     requestAnimationFrame(() => {
       if (lib === bundle)
@@ -350,7 +367,22 @@ export function board(canvas, labels, interaction) {
       const flare = glow(target.root, c.delta > 0 ? 0x7dffb8 : color, 2.4, 0, 1.2, 0, 0)
       return { c, flare, target }
     })
+    const magic = action === 'spell' || action === 'heal'
+    const impact = contactAt(action)
+    const launch = new T.Vector3()
+    const hand = magic && ['ranger', 'seer'].includes(f.u.type) ? f.body.getObjectByName('elbow1') : null
+    const contactSound =
+      action === 'guard'
+        ? 'guard'
+        : magic
+          ? 'burst'
+          : f.u.type === 'wolf'
+            ? 'bite'
+            : action === 'rush' || ['golem', 'troll'].includes(f.u.type)
+              ? 'slam'
+              : 'impact'
     let lastStep = -1,
+      launched = false,
       sounded = false
     return new Promise((resolve) => {
       moving = {
@@ -369,11 +401,6 @@ export function board(canvas, labels, interaction) {
           if (ev.path.length && stepIndex !== lastStep && (movingNow || reduce)) {
             lastStep = stepIndex
             interaction.cue('step')
-          }
-          const magic = action === 'spell' || action === 'heal'
-          if (action && !sounded && part >= (magic ? 0.18 : 0.48)) {
-            sounded = true
-            interaction.cue(magic || action === 'guard' ? action : 'impact')
           }
           // Parameterize by distance so diagonal strides have the same speed.
           if (movingNow) {
@@ -399,24 +426,44 @@ export function board(canvas, labels, interaction) {
             const to = Math.atan2(delta.x, delta.z)
             f.yaw = turn(travel ? f.yaw : previousYaw, to, Math.min(part * 4.5, 1))
           }
-          const startPoint = f.root.position.clone().addScaledVector(up, f.h * 0.68)
-          const flight = (part - 0.24) / 0.36
+          // Freeze the release point in world space so the hand can withdraw
+          // while the bolt is in flight. Trigger contact once even on a slow frame.
+          if (magic && part >= releaseAt && !launched) {
+            launched = true
+            if (hand) {
+              // Wrist offsets relative to the forearm in each sculpt's bind pose.
+              f.body.rotation.y = f.yaw
+              f.pose(time + f.u.id * 2.39, f.motion)
+              if (f.u.type === 'ranger') launch.set(0.016, -0.124, 0.043)
+              else launch.set(0.1, 0.12, 0.105)
+              hand.localToWorld(launch)
+            } else launch.copy(f.root.position).addScaledVector(up, f.h * 0.68)
+            interaction.cue(action)
+          }
+          if (action && !sounded && part >= impact) {
+            sounded = true
+            if (action !== 'heal' && !(reduce && magic)) interaction.cue(contactSound)
+          }
+          const flight = (part - releaseAt) / (impact - releaseAt)
           for (const [j, spark] of [bolt, ...trail].entries()) {
             const pct = flight - j * 0.027
             spark.visible = magic && pct > 0 && pct < 1
             if (!spark.visible) continue
-            spark.position.copy(startPoint).lerp(dest, pct)
+            spark.position.copy(launch).lerp(dest, pct)
             spark.position.y += Math.sin(pct * Math.PI) * 1.32
           }
-          const impact = ev.rolls && magic ? 0.6 : 0.47
           wave.visible = !!action && part > impact
           const waveT = Math.max(0, (part - impact) / (1 - impact))
           wave.scale.setScalar(0.16 + waveT * (ev.mode === 'skill' ? 2.9 : 1.32))
           wave.material.opacity = (1 - waveT) * 0.9
           for (const hit of flashes) {
-            hit.flare.material.opacity = part < impact ? 0 : Math.max(0, 1 - Math.abs(part - 0.65) * 3.1)
-            hit.target.motion.recoil = hit.c.delta < 0 ? hit.flare.material.opacity : 0
-            if (part >= Math.max(impact, 0.55) && !hit.shown) {
+            hit.flare.material.opacity =
+              part < impact ? 0 : 1 - T.MathUtils.smoothstep(part, impact + 0.04, 1)
+            hit.target.motion.recoil =
+              hit.c.delta < 0
+                ? T.MathUtils.smoothstep(part, impact, impact + 0.09) * hit.flare.material.opacity
+                : 0
+            if (part >= impact && !hit.shown) {
               hit.shown = true
               const { el, u } = hit.target
               el.querySelector('i').style.width = (100 * u.hp) / u.max + '%'
@@ -433,7 +480,7 @@ export function board(canvas, labels, interaction) {
               setTimeout(() => pop.remove(), 960)
             }
             if (!hit.target.u.hp) {
-              const fall = T.MathUtils.smoothstep(part, Math.max(impact, 0.58), 1)
+              const fall = T.MathUtils.smoothstep(part, impact + 0.1, 1)
               hit.target.motion.fall = fall
               hit.target.root.position.y = point(hit.target.u.pos).y - fall * 0.63
             }
@@ -459,7 +506,9 @@ export function board(canvas, labels, interaction) {
   function frame(now) {
     raf = requestAnimationFrame(frame)
     if (!scene || (paused && !moving)) return
-    if (!moving && !dirty && (reduce || now - prior < (low ? 32 : 16))) return
+    if (!moving && !dirty && reduce && !graphics.calibrating) return
+    if (!graphics.due(now, dirty)) return
+    prepare(now)
     dirty = false
     const dt = Math.min(0.08, (now - prior) * 0.001)
     prior = now
@@ -488,7 +537,7 @@ export function board(canvas, labels, interaction) {
     }
     for (const { p, face } of tiles) face.material.opacity = p === aimed ? 0.62 : p === hover ? 0.37 : 0.095
     for (const r of runes) r.aura.material.opacity = 0.49 + Math.sin(time * 2.35) * 0.1
-    weather(time, reduce ? 0 : dt)
+    weather(time, reduce ? 0 : dt, graphics.profile)
     draw(scene, camera, view.pitch > 1.3)
     dice.render(renderer, camera)
     interaction.camera?.(
@@ -579,15 +628,17 @@ export function board(canvas, labels, interaction) {
     },
     renderer,
     draw,
+    prepare,
     pause(value) {
+      graphics.reset()
       paused = value
       dirty = true
     },
     settings: (p) => {
       miniature = p.miniature
-      low = p.low
+      showFps = p.fps
       reduce = !p.motion
-      size()
+      dirty = true
     },
     focus: () => {
       dirty = true

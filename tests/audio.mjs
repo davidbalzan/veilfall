@@ -95,6 +95,48 @@ try {
   assert.equal(preferences.sound, false)
   assert.equal(preferences.ambience, false)
   assert.equal(preferences.narration, false)
+  // Check the shipped audio separately from the player's muted session.
+  if (server) {
+    const clips = await page.evaluate(async () => {
+      const context = new OfflineAudioContext(2, 1, 44100)
+      const names = [
+        ...Array.from({ length: 18 }, (_, i) => 'chapter-' + (i + 1)),
+        'vale',
+        'march',
+        'cinders',
+        'bite',
+        'burst',
+        'click',
+        'die',
+        'discovery',
+        'guard',
+        'heal',
+        'impact',
+        'lift',
+        'loss',
+        'slam',
+        'spell',
+        'step',
+        'win',
+      ]
+      const result = []
+      for (const name of names) {
+        const response = await fetch('/audio/' + name + '.mp3')
+        const buffer = await context.decodeAudioData(await response.arrayBuffer())
+        let peak = 0
+        for (let i = 0; i < buffer.numberOfChannels; i++) {
+          for (const sample of buffer.getChannelData(i)) peak = Math.max(peak, Math.abs(sample))
+        }
+        result.push({ name, duration: buffer.duration, peak })
+      }
+      return result
+    })
+    for (const { name, duration, peak } of clips) {
+      assert.ok(peak > 0.05 && peak < 0.98, name)
+      if (['vale', 'march', 'cinders'].includes(name)) assert.ok(duration > 30, name)
+    }
+    console.log(clips.length, 'campaign clips decoded with headroom')
+  }
   assert.deepEqual(errors, [])
   console.log(url, 'Muted startup, reload, narration, replay, ambience, combat and world mute passed')
 } finally {

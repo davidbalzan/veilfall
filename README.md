@@ -24,6 +24,8 @@ Tested with Node.js 26 and npm. Run `npm ci` once, then `npm run dev` and open t
 
 ## Title menu
 
+- Tap the fullscreen icon in the top right or press **F** to enter or leave fullscreen. You can also use **Settings → Fullscreen**, the camera controls in battle or the button next to **Saves** in World.
+- If your phone blocks fullscreen in a tab, look for **Add to Home Screen** in its Share or browser menu, then open Veilfall from the new icon. Export an existing campaign from **Campaign files** first, since the Home Screen app may use separate storage.
 - Select **New Campaign** for the narrated opening at the Fallen Abbey. Choose **Meet the party** to learn the heroes’ skills or **Skip intro** to go straight to battle. Escape returns to the title before entering the battle.
 - **Continue** resumes your local battle, journey or patrol. **Load Campaign** opens file import and backup recovery. The save stays intact when you leave a new introduction before entering battle.
 - Use the arrow keys and Enter, Tab through the controls, or tap an option. The speaker at the bottom right mutes all sound. **Settings → Main menu** returns from a battle. The game remembers committed actions and travel progress.
@@ -53,6 +55,8 @@ The new campaign introduction plays the opening narration. On later missions the
 On the hosted game, select **Play theme** to hear *Those We Have Forgotten*. Choose **World** in the Hollow Vale to hear its exploration theme. **Title music** and **Travel music** are separate settings. The music recordings are excluded from the source distribution.
 
 The 3D campaign loads prerecorded MP3s from this site. Playing, testing, building and hosting require no ElevenLabs credentials. Classic retains its synthesized audio.
+
+To reproduce the campaign audio locally, extract the dry clips from the 0.5.3 commit with `git archive f413a5f public/audio | tar -x -C /tmp/veilfall-original` after creating that directory. With FFmpeg on the path, run `node scripts/sound.mjs /tmp/veilfall-original/public/audio`. The output goes to `public/audio`. To audition a separate mix, pass another output directory as the second argument.
 
 ## Explore the world
 

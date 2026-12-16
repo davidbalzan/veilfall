@@ -1,3 +1,4 @@
+import { fullscreenButton, setupFullscreen } from './fullscreen.js'
 import { campLabel, campScreen, finale } from './camp.js'
 import { returnHome } from './expeditions.js'
 import { chapters, gear, wearing } from './story.js'
@@ -14,6 +15,8 @@ import '@fontsource/alegreya/latin-500.css'
 import './style.css'
 import { titleScreen } from './title.js'
 import './dialogs.css'
+import './graphics.css'
+import { graphicsController, modes } from './graphics.js'
 import { icon } from '../icons.js'
 import { soundscape } from './audio.js'
 import { board } from './board.js'
@@ -40,6 +43,7 @@ import {
 } from './campaign.js'
 const $ = (q) => document.querySelector(q)
 const dialog = $('dialog')
+setupFullscreen()
 const storage = campaignStore(() => localStorage)
 function read(name, fallback) {
   try {
@@ -64,8 +68,14 @@ const prefs = {
   miniature: true,
   motion: !matchMedia('(prefers-reduced-motion: reduce)').matches,
   sound: true,
-  low: innerWidth < 720,
+  fps: false,
 }
+const graphicsKey = key + '.graphics.v1'
+const graphics = graphicsController(read(graphicsKey, {}), (data) => {
+  try {
+    localStorage.setItem(graphicsKey, JSON.stringify(data))
+  } catch {}
+})
 const preferences = read(key + '.prefs', {})
 for (const name of [
   'miniature',
@@ -73,7 +83,7 @@ for (const name of [
   'sound',
   'music',
   'travelMusic',
-  'low',
+  'fps',
   'guide',
   'narration',
   'ambience',
@@ -279,7 +289,7 @@ function hud() {
   $('aside').innerHTML =
     tool('overhead', 'Scan', 'Overhead view') +
     tool('focus', 'Eye', 'Inspect selected hero') +
-    tool('resetCam', 'Compass', 'Reset camera')
+    tool('resetCam', 'Compass', 'Reset camera') + fullscreenButton()
   $('#party').innerHTML = s.units
     .slice(0, 3)
     .map(
@@ -492,7 +502,7 @@ function settings() {
     effects: 'Zap',
     motion: 'Sparkles',
     miniature: 'Scan',
-    low: 'Eye',
+    fps: 'Eye',
     guide: 'CircleHelp',
   }
   panel(
@@ -506,7 +516,7 @@ function settings() {
       ['effects', 'Sound effects'],
       ['motion', 'Animations'],
       ['miniature', 'Tilt-shift lens'],
-      ['low', 'Lower resolution'],
+      ['fps', 'Show FPS'],
       ['guide', 'First turn guide'],
     ]
       .map(
@@ -518,6 +528,15 @@ function settings() {
           ),
       )
       .join('')}
+    ${row(
+      icon('Eye') + '<label for="graphics-mode">Graphics</label>',
+      `<select id="graphics-mode">${modes.map((mode) => `<option>${mode}</option>`).join('')}</select>`,
+    )}
+    <div id="graphics-calibration">
+      <small role="status"></small>
+      <button class="alt" data-action="recalibrate">Recalibrate graphics</button>
+    </div>
+    ${row(icon('Maximize') + 'Fullscreen', fullscreenButton('alt'))}
     ${
       title.open
         ? ''
@@ -528,6 +547,16 @@ function settings() {
     ${option('close', title.open ? 'Done' : 'Resume', 'primary')}
     <small class="audio-credit"><a href="/licenses/assets.txt" target="_blank" rel="noopener">Credits</a> · Narration and effects by <a href="https://elevenlabs.io/" target="_blank" rel="noopener noreferrer">elevenlabs.io</a></small>`,
   )
+  graphicsStatus()
+}
+function graphicsStatus() {
+  $('#graphics-mode').value = graphics.mode
+  $('#graphics-calibration small').textContent = graphics.calibrating
+    ? 'Auto calibrates during play'
+    : graphics.mode === 'Auto'
+      ? 'Auto · ' + graphics.profile.name
+      : graphics.profile.fps + ' FPS target'
+  $('[data-action="recalibrate"]').disabled = graphics.calibrating
 }
 function finish() {
   if (s.reserve) {
@@ -678,6 +707,10 @@ function click(pos) {
 }
 function command(key) {
   if (!key || (busy && !title.open)) return
+  if (key === 'recalibrate') {
+    graphics.choose('Auto', true)
+    return graphicsStatus()
+  }
   if (key === 'home') return home()
   if (key === 'prologue') {
     dialog.close()
@@ -872,6 +905,10 @@ document.addEventListener('keydown', (e) => {
   } else if (actions[+e.key - 1]) document.querySelectorAll('.ability')[+e.key - 1]?.click()
 })
 dialog.addEventListener('change', (e) => {
+  if (e.target.id === 'graphics-mode') {
+    graphics.choose(e.target.value)
+    return graphicsStatus()
+  }
   if (e.target.id !== 'after-training') return
   s.journey ??= journeyFor(s)
   s.journey.between = e.target.checked
@@ -917,6 +954,8 @@ async function explore() {
     leaveTravel = await travel({
       renderer: world.renderer,
       draw: world.draw,
+      prepare: world.prepare,
+      graphics,
       container,
       state: s,
       prefs,
@@ -962,7 +1001,7 @@ async function start(next) {
   $('#loading p').textContent = mission(s).name
   $('progress').value = 0
   try {
-    world ??= board($('canvas'), $('#labels'), { click, hover, camera, cue: audio.cue })
+    world ??= board($('canvas'), $('#labels'), { click, hover, camera, cue: audio.cue }, graphics)
     world.settings(prefs)
     await world.load(s, (n) => ($('progress').value = n))
     if (s.phase === 'enemy') {

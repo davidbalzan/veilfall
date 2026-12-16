@@ -1,5 +1,6 @@
+import { regalia } from './regalia.mjs'
 import { occlusion } from './occlusion.mjs'
-import { finish } from './finish.mjs'
+import { finish, softSurface } from './finish.mjs'
 import { NodeIO } from '@gltf-transform/core'
 import { EXTMeshoptCompression } from '@gltf-transform/extensions'
 import { reorder } from '@gltf-transform/functions'
@@ -109,7 +110,7 @@ for (const name of names.length ? names : Object.keys(profiles)) {
     base.getIndices().setArray(new Uint16Array(faces))
   }
   const mat = base.getMaterial()
-  mat.setName('Sculpt').setRoughnessFactor(0.93)
+  mat.setName('Sculpt').setRoughnessFactor(1).setNormalScale(0.78)
   const hero = !!heroes[name]
   for (const tex of root.listTextures()) {
     const albedo = tex === mat.getBaseColorTexture(),
@@ -121,6 +122,11 @@ for (const name of names.length ? names : Object.keys(profiles)) {
         .modulate({ saturation: 1.13, brightness: name === 'demon' || name === 'dragon' ? 1.36 : 1.02 })
         .sharpen({ sigma: 1.05, m1: 0.65, m2: 1.25 })
     }
+    if (tex === mat.getMetallicRoughnessTexture()) {
+      // Preserve the artist's material boundaries while taking the mirror
+      // shine off low-roughness texels on the underlying sculpt.
+      image = image.linear([1, 0.76, 0.88], [0, 56, 0])
+    }
     tex.setImage(
       await image
         .jpeg({ quality: albedo ? 91 : 87, chromaSubsampling: normal ? '4:4:4' : '4:2:0', mozjpeg: true })
@@ -129,6 +135,7 @@ for (const name of names.length ? names : Object.keys(profiles)) {
   }
   const tools = atelier(g, joint)
   ;(heroes[name] || adversaries[name])?.(tools)
+  regalia(tools, name)
   function sculpt(expression) {
     const study = atelier(g, joint)
     face(study, name === 'seer', expression)
@@ -144,11 +151,15 @@ for (const name of names.length ? names : Object.keys(profiles)) {
     geo.setIndex(indices)
     geo.computeVertexNormals()
     const material = doc.createMaterial(kind).setDoubleSided(true)
-    const [metal, rough] = { metal: [0.76, 0.31], fabric: [0.05, 0.74], gem: [0.29, 0.19], face: [0, 0.54] }[
-      kind
-    ]
+    const [metal, rough] = {
+      metal: [0.76, 0.31],
+      fabric: [0.05, 0.74],
+      gem: [0.29, 0.19],
+      hair: [0.04, 0.42],
+      face: [0, 0.61],
+    }[kind]
     material.setMetallicFactor(metal).setRoughnessFactor(rough)
-    if (kind === 'gem') material.setEmissiveFactor(tools.light)
+    if (kind === 'gem') material.setEmissiveFactor(tools.light.map((v) => v * 0.58))
     const prim = doc.createPrimitive().setMaterial(material)
     prim.setAttribute('POSITION', access('VEC3', geo.attributes.position.array))
     prim.setAttribute('NORMAL', access('VEC3', geo.attributes.normal.array))
@@ -157,6 +168,7 @@ for (const name of names.length ? names : Object.keys(profiles)) {
       access('SCALAR', p.length / 3 < 65535 ? new Uint16Array(indices) : new Uint32Array(indices)),
     )
     if (kind === 'metal') finish(doc, access, prim, material, p)
+    if (['hair', 'fabric', 'face'].includes(kind)) softSurface(doc, access, prim, material, part, kind)
     if (kind === 'face') facialSurface = prim
     bind(prim, j, w)
     mesh.addPrimitive(prim)

@@ -75,7 +75,7 @@ export function face(
       depth(x, y) + d + 0.84 * soften * cheek,
     ]
   }
-  const skin = seer ? 0xdeb19e : 0xedb699
+  const skin = seer ? 0xd4a28d : 0xedb699
   use('head', 'face')
   grid(
     66,
@@ -137,7 +137,7 @@ export function face(
       12,
       (u, v) => iris(4.07 * v * sin(u * 2 * PI), 4.07 * v * cos(u * 2 * PI), 0.45 - 0.28 * v * v),
       (u, v) => {
-        const pigment = seer ? 0x728cca : 0x429482
+        const pigment = seer ? 0x829ce4 : 0x45ab91
         return [
           v > 0.89 || v < 0.48 ? 0x101524 : pigment,
           (0.84 + 0.22 * sin(91 * u) + 0.18 * cos(127 * u)) * (1 - 0.46 * cos(2 * PI * u)),
@@ -188,7 +188,7 @@ export function face(
       0x70342e,
       1.15,
     )
-    const brow = soften * 2.3 - focus * 2.5
+    const brow = (seer ? 1.65 : 0) + soften * 2.3 - focus * 2.5
     line(
       [
         [s * 7, 8 + brow],
@@ -196,7 +196,7 @@ export function face(
         [s * 25, 13.2 + 0.5 * soften],
         [s * 34, 10.7],
       ],
-      1.86,
+      seer ? 1.48 : 1.86,
       seer ? 0x291e28 : 0x5d291d,
       1.35,
     )
@@ -226,7 +226,7 @@ export function face(
           0.67,
         )
       },
-      (u, v) => [s > 0 ? 0xa44f4f : 0xc87061, 0.56 + 0.52 * v],
+      (u, v) => [s > 0 ? (seer ? 0x823955 : 0xa44f4f) : seer ? 0xb65f74 : 0xc87061, 0.56 + 0.52 * v],
     )
   }
   line(

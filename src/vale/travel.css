@@ -1,8 +1,9 @@
 .roaming main > :not(canvas, .shade, #roam) {
   display: none;
 }
+/* World pins use viewport coordinates just like the WebGL canvas. */
 #roam {
-  position: absolute;
+  position: fixed;
   inset: 0;
   font-size: clamp(14px, 1.3vw, 20px);
 }
@@ -45,6 +46,7 @@
 }
 .travel-title {
   position: absolute;
+  translate: var(--safe-left) var(--safe-top);
   top: var(--edge);
   left: var(--edge);
   pointer-events: none;
@@ -62,6 +64,7 @@
 }
 .travel-radar {
   position: absolute;
+  translate: calc(-1 * var(--safe-right)) var(--safe-top);
   top: var(--edge);
   right: var(--edge);
   width: clamp(106px, 14vw, 200px);
@@ -94,9 +97,8 @@
 }
 .travel-bar {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  inset-inline: var(--safe-left) var(--safe-right);
+  bottom: var(--safe-bottom);
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -212,6 +214,14 @@
 .travel-options {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 120px - 2 * var(--edge));
+}
+.travel-options [data-fullscreen] {
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  color: #ffe2a3;
 }
 #reedford {
   color: #b4ffed;

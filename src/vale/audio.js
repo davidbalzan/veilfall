@@ -1,18 +1,23 @@
-// The shipped clips have different headroom. These are linear gains measured
-// against the source files, with space for narration over a battle.
+// Linear trim after mastering. Region beds sit around -36 LUFS before
+// dialogue ducking. Short transients keep more headroom than sustained cues.
 const levels = {
-  vale: 1.1,
-  march: 0.46,
-  cinders: 0.09,
-  step: 0.65,
-  click: 0.12,
-  impact: 7,
-  guard: 3.2,
-  spell: 0.22,
-  heal: 0.4,
-  discovery: 3.5,
-  win: 0.24,
-  loss: 0.86,
+  vale: 0.24,
+  march: 0.13,
+  cinders: 0.14,
+  step: 0.23,
+  click: 0.13,
+  die: 0.34,
+  lift: 0.19,
+  impact: 0.57,
+  slam: 0.67,
+  bite: 0.45,
+  burst: 0.59,
+  guard: 0.52,
+  spell: 0.28,
+  heal: 0.3,
+  discovery: 0.24,
+  win: 0.39,
+  loss: 0.33,
 }
 const regions = ['vale', 'march', 'cinders']
 // Music is optional. The source distribution builds without the recordings.
@@ -189,50 +194,22 @@ export function soundscape(prefs, onVoice) {
     }
   }
   async function cue(name, bounce = 1) {
-    if (!context || !prefs.sound || !prefs.effects || document.hidden) return
+    if (!context || !prefs.sound || !prefs.effects || document.hidden || !Object.hasOwn(levels, name)) return
     const now = context.currentTime
-    if (name === 'lift') {
-      // A soft rising chord follows the die into focus.
-      for (const hz of [440, 660, 880]) {
-        const source = context.createOscillator(),
-          volume = context.createGain()
-        source.frequency.setValueAtTime(hz * 0.75, now)
-        source.frequency.exponentialRampToValueAtTime(hz, now + 0.52)
-        volume.gain.setValueAtTime(0, now)
-        volume.gain.linearRampToValueAtTime(0.016, now + 0.35)
-        volume.gain.exponentialRampToValueAtTime(0.0001, now + 1.18)
-        source.connect(volume).connect(mix)
-        const note = { source, gain: volume.gain }
-        playing.add(note)
-        source.onended = () => playing.delete(note)
-        source.start(now)
-        source.stop(now + 1.2)
-      }
-      return
-    }
-    if (name === 'die') {
-      // A short wooden tap and higher overtones decay with each bounce.
-      for (const frequency of [430, 1050, 1740]) {
-        const source = context.createOscillator(),
-          gain = context.createGain()
-        source.frequency.setValueAtTime(frequency + bounce * 39, now)
-        source.frequency.exponentialRampToValueAtTime(frequency * 0.62, now + 0.03)
-        gain.gain.setValueAtTime(0.085 / bounce, now)
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055)
-        source.connect(gain).connect(mix)
-        source.start(now)
-        source.stop(now + 0.06)
-      }
-      return
-    }
     if (name === 'step') {
       if (now - lastStep < 0.18) return
       lastStep = now
     }
     const buffer = await load(name)
     if (!buffer || !prefs.sound || !prefs.effects || document.hidden || context.currentTime - now > 1) return
-    const rate = ['step', 'impact', 'click'].includes(name) ? 0.93 + Math.random() * 0.14 : 1
-    const effect = play(buffer, levels[name] * (voice ? 0.52 : 1), false, rate)
+    const rate =
+      name === 'die'
+        ? 0.92 + 0.06 * bounce
+        : ['step', 'impact', 'slam', 'bite', 'click'].includes(name)
+          ? 0.93 + Math.random() * 0.14
+          : 1
+    const strength = name === 'die' ? 1 / Math.sqrt(bounce) : 1
+    const effect = play(buffer, strength * levels[name] * (voice ? 0.52 : 1), false, rate)
     playing.add(effect)
     effect.source.onended = () => playing.delete(effect)
   }

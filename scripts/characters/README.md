@@ -24,7 +24,7 @@ Pass names such as `ranger guard seer` to the build script to replace only those
 Each mesh faces +Z. One standing height is one unit in the file. The ornament and surface routines use thousandths of that height. The runtime centers figures on their hips so asymmetrical capes and ornaments do not move the selection point.
 
 - `bind.mjs` finds connected foot geometry, places joints, and smooths skin weights across UV seams.
-- `face.mjs`, `heroes.mjs` and `adversaries.mjs` build fitted surfaces with the primitives in `geometry.mjs`. Each finish shares a draw call across its pieces.
+- `face.mjs`, `heroes.mjs` and `adversaries.mjs` build fitted surfaces with the primitives in `geometry.mjs`. Each finish shares a draw call across its pieces. `regalia.mjs` fits braids, brow ridges, pendants and heraldry to those surfaces. Aelira and Lyra use two extra joints on each side so the tips of the locks can trail the head.
 - Aelira and Lyra have a separate skinned mesh named `Expression`. Its five morph targets control blinking, left and right gaze, concentration and a softer expression. Keep vertex order identical across all five sculpts. Only the face stores displacements, so the costume and body share the same geometry across expressions.
-- `finish.mjs` creates the metal normal and roughness maps. `occlusion.mjs` estimates contact shading from 48 directions in the bind pose.
+- `finish.mjs` creates the metal normal and roughness maps and the seamless swatches for skin, hair and woven fabric. `occlusion.mjs` estimates contact shading from 48 directions in the bind pose.
 - `build.mjs` packs four influences per vertex and writes glTF 2.0 with EXT_meshopt_compression. Use a viewer with Meshopt support. Animations are calculated in [rig.js](../../src/vale/rig.js) from movement and combat events.

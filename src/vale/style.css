@@ -1083,3 +1083,38 @@ nav button[data-action='explore'] span {
   height: 20px;
   accent-color: #7fdac3;
 }
+
+/* Keep the renderer and projected labels edge to edge. Inset the interactive
+   HUD inside cutouts and the home indicator, including after rotation. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+main, #welcome {
+  border: solid transparent;
+  border-width: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+dialog[open] {
+  max-height: min(92dvh, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 16px));
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+aside [data-fullscreen] {
+  color: #ffe2a3;
+  border-color: #d7ae69;
+}
+@media (pointer: coarse) {
+  aside [data-fullscreen] {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  aside {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+    align-items: center;
+  }
+}

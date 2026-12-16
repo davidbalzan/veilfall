@@ -1,0 +1,45 @@
+#graphics-mode {
+  background: #080f1a;
+  color: var(--gold);
+  border: 1px solid #8a7349;
+  border-radius: 4px;
+  padding: 5px 9px;
+  font: 500 16px Alegreya, serif;
+}
+#graphics-calibration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 5px 6px;
+  color: #dac399;
+  border-bottom: 1px solid #aeb8ba26;
+}
+#graphics-calibration small {
+  font: 15px Alegreya, serif;
+}
+#graphics-calibration button {
+  font-size: 12px;
+  padding: 7px 10px;
+  margin: 0;
+}
+#graphics-meter {
+  position: fixed;
+  top: 38%;
+  left: max(8px, env(safe-area-inset-left));
+  pointer-events: none;
+  padding: 4px 9px;
+  color: #eed59f;
+  border-left: 2px solid #bd9754;
+  background: linear-gradient(90deg, #070f17e6, #070f17a8);
+  font: 14px Alegreya, serif;
+  font-variant-numeric: tabular-nums;
+  z-index: 4;
+}
+#graphics-meter:empty,
+body:not(.ready) #graphics-meter,
+.at-title #graphics-meter,
+dialog[open] ~ #graphics-meter {
+  display: none;
+}

@@ -1,4 +1,5 @@
 import { grove, shafts } from './grove.js'
+import { shadowSize } from './graphics.js'
 import { landmarks } from './landmarks.js'
 import { flame as makeFire } from './fire.js'
 import * as T from 'three'
@@ -476,6 +477,7 @@ export function scenery(scene, s, lib) {
     }
     return mats
   }
+  const foliage = []
   function scatter(src, mats, stretch = 1, small = false) {
     src.updateMatrixWorld()
     const meshes = []
@@ -517,6 +519,7 @@ export function scenery(scene, s, lib) {
       })
       inst.receiveShadow = true
       inst.castShadow = !small && src !== lib.fern
+      if (src === lib.fern) foliage.push(inst)
       scene.add(inst)
     })
   }
@@ -594,7 +597,10 @@ export function scenery(scene, s, lib) {
     puff.scale.set(10 + rng() * 10, 2 + rng() * 4, 1)
     mist.push(puff)
   }
-  return (time, dt) => {
+  return (time, dt, profile) => {
+    shadowSize(moon.shadow, profile.shadow)
+    for (const mesh of foliage) mesh.count = Math.ceil(mesh.instanceMatrix.count * profile.density)
+    particles.setDrawRange(0, Math.ceil(particles.attributes.position.count * profile.density))
     water(time)
     breeze(time)
     sunshafts(time)
@@ -604,7 +610,7 @@ export function scenery(scene, s, lib) {
       flame.scale.set(2.4, 3.1 * flicker, 1)
       animate(time)
     })
-    for (let i = 1; i < pos.length; i += 3) {
+    for (let i = 1; i < particles.drawRange.count * 3; i += 3) {
       pos[i] = (pos[i] + 7 + dt * (act === 1 ? -0.82 : 0.28)) % 7
       pos[i - 1] += Math.sin(time + i) * dt * 0.13
     }

@@ -1,3 +1,4 @@
+import { lock } from './regalia.mjs'
 import {
   sin,
   cos,
@@ -183,7 +184,7 @@ function ranger(a) {
         2.35,
         gold,
       )
-    use('head', 'fabric')
+    use(lock(s), 'hair')
     // Separate copper locks, darker at the roots and at the underside of each strand.
     for (let i = 0; i < 12; i++) {
       const k = i / 11
@@ -199,7 +200,7 @@ function ranger(a) {
       sweep(
         path,
         (t) => (5 + 6 * sin(PI * t)) * (1 - t ** 9) + 0.15,
-        (u, v) => [i % 3 ? 0x8e2516 : 0xb53a16, 0.75 + 0.27 * sin(u * 31) + 0.17 * cos(v * 19 + i)],
+        (u, v) => [i % 3 ? 0x9f3823 : 0xcf5826, 0.75 + 0.27 * sin(u * 31) + 0.17 * cos(v * 19 + i)],
         0.8,
         10,
         23,
@@ -217,7 +218,7 @@ function ranger(a) {
       sweep(
         path,
         (t) => 15 * feather(t),
-        (u, v) => [i % 3 ? 0x8e2218 : 0xb23b1e, 0.78 + 0.25 * cos(u * 25)],
+        (u, v) => [i % 3 ? 0x92221a : 0xc34622, 0.78 + 0.25 * cos(u * 25)],
         0.58,
         8,
         17,
@@ -238,7 +239,7 @@ function ranger(a) {
       sweep(
         path,
         (t) => 6 * (0.74 + 0.26 * sin(t * 13)) * (1 - t ** 7) + 0.05,
-        (u, v) => [i % 2 ? 0xa82a12 : 0x7d231a, 0.77 + 0.28 * cos(u * 18)],
+        (u, v) => [i % 2 ? 0xc9471c : 0x8b281e, 0.77 + 0.28 * cos(u * 18)],
         0.72,
         7,
         30,
@@ -553,7 +554,7 @@ function seer(a) {
   lit(0x9a6cff)
   use('head')
   for (const s of sides) {
-    use((x, y) => ['spine', 'head', Math.min(1, Math.max(0, (y - 780) / 100))])
+    use((x, y) => ['spine', 'head', Math.min(1, Math.max(0, (y - 750) / 70))])
     const row = (p) => p.map(([x, y, z]) => [2 + s * x, y, z])
     // A layered silver crescent follows the hood all the way to its shoulder seam.
     for (let i = 0; i < 3; i++) {
@@ -610,8 +611,9 @@ function seer(a) {
       wire([p, q], 1.2, pale)
       bead(q, 3.8, gold)
     }
+    use(torso, 'fabric')
+    grid(16, 6, (u, v) => [s * 86 * u, 670 - 86 * v - 14 * cos(u * PI), 121 - 55 * u * u - 2 * v], 0x473262)
     use(torso)
-    grid(16, 6, (u, v) => [s * 86 * u, 670 - 86 * v - 14 * cos(u * PI), 121 - 55 * u * u - 2 * v], 0x281e36)
     for (let i = 0; i < 4; i++) {
       const p = row([
         [0, 578 + 13 * i, 126],

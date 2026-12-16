@@ -1,4 +1,6 @@
+import { fullscreenButton } from './fullscreen.js'
 import { crossing } from './crossing.js'
+import { shadowSize } from './graphics.js'
 import * as T from 'three'
 import { icon } from '../icons.js'
 import { load, model, shadow, ring, flat, glow } from './scenery.js'
@@ -95,6 +97,8 @@ function atlas(canvas, land, j, mission, nearby, goal, yaw) {
 export async function travel({
   renderer,
   draw,
+  prepare,
+  graphics,
   container,
   state,
   prefs,
@@ -144,7 +148,6 @@ export async function travel({
   scene.fog = new T.Fog(0x648384, 29, 69)
   const sun = new T.DirectionalLight(0xffdfad, 2.77)
   sun.castShadow = true
-  sun.shadow.mapSize.set(prefs.low ? 1024 : 2048, prefs.low ? 1024 : 2048)
   Object.assign(sun.shadow.camera, { left: -25, right: 25, bottom: -25, top: 25, near: 0.1, far: 91 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias = 0.036
@@ -194,7 +197,7 @@ export async function travel({
  <div id="travel-pos"></div><div id="discoveries"></div>
  <label class="travel-choice"><input type="checkbox" id="between" ${j.between ? 'checked' : ''}/> Travel between battles</label>
  <div class="travel-options"><button class="travel-choice" id="travel-sound"></button>
- <button class="travel-choice" id="travel-files">Saves</button></div>
+ <button class="travel-choice" id="travel-files">Saves</button>${fullscreenButton('travel-choice')}</div>
  <button class="travel-choice" id="reedford"></button><div id="patrol"></div></div>
  <div class="travel-radar"><button id="north" title="Face north">N</button><canvas id="compass-map" width="160" height="160" aria-label="World map. Tap to travel."></canvas></div>
  <div class="travel-bar">
@@ -247,7 +250,7 @@ export async function travel({
     clock = 0,
     wasMoving = false
   const ferry = crossing({ scene, land, lib, state, container, prefs, goto, save, notice, audio, fight })
-  const blocked = () => ferry.open || !!document.querySelector('#files')
+  const blocked = () => ferry.open || !!document.querySelector('#files, #display-help')
   on($('#travel-files'), 'click', () => {
     goto(null)
     files()
@@ -530,18 +533,28 @@ export async function travel({
     if (stopped) return
     raf = requestAnimationFrame(frame)
     if (blocked() || document.hidden) {
+      graphics.reset()
       prior = now
       return
     }
     const elapsed = now - prior
-    if (!dirty && elapsed < (prefs.low ? 32 : 15)) return
+    if (!graphics.due(now, dirty)) return
     const dt = Math.max(0, Math.min(0.12, elapsed * 0.001))
     prior = now
     const moving = move(dt)
     ferry.tick(dt, moving)
     manager.center(j.x, j.z)
     const pending = manager.pump(2)
-    if (!moving && !wasMoving && !dirty && !pending && !prefs.motion && !goal) return
+    if (!moving && !wasMoving && !dirty && !pending && !prefs.motion && !goal && !graphics.calibrating) return
+    prepare(now)
+    const profile = graphics.profile
+    shadowSize(sun.shadow, profile.shadow)
+    scene.fog.far = profile.distance
+    camera.far = profile.distance + 10
+    for (const { value } of manager.live.values()) {
+      const grass = value.grass
+      if (grass) grass.count = Math.ceil(grass.instanceMatrix.count * profile.density)
+    }
     if (prefs.motion) clock += dt
     if (moving || dirty) {
       for (const c of manager.live.values())

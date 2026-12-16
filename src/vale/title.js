@@ -1,3 +1,4 @@
+import { fullscreenButton } from './fullscreen.js'
 import { hooks } from './story.js'
 import { version } from '../../package.json'
 import { icon } from '../icons.js'
@@ -44,6 +45,7 @@ export function titleScreen({
   const main = document.querySelector('main')
   const screen = title.querySelector('.screen')
   const sound = title.querySelector('#title-sound')
+  sound.insertAdjacentHTML('beforebegin', fullscreenButton('title-fullscreen'))
   let stage, saved
   const embers = title.querySelector('.embers')
   for (let i = 0; i < 42; i++) {

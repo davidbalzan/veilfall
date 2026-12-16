@@ -121,7 +121,7 @@ function shade(a) {
       ]
       a.sweep(p, (t) => 5 * crest(t), i % 2 ? iron : silver, 0.74)
     }
-    a.use('head', 'fabric')
+    a.use('head', 'hair')
     for (let i = 0; i < 9; i++) {
       const x = 42 + i * 2
       a.sweep(
@@ -145,7 +145,7 @@ function shade(a) {
 }
 function wolf(a) {
   eyes(a, 1, 784, 49, 13, amber)
-  a.use('head', 'fabric')
+  a.use('head', 'hair')
   for (const s of sides) {
     for (let row = 0; row < 5; row++)
       for (let i = 0; i < 18; i++) {

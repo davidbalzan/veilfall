@@ -133,6 +133,12 @@ export function skeletonFor(g, type) {
     }
     if (winged) add('wing' + s, s * (dragon ? 0.165 : 0.114), dragon ? 0.53 : 0.69, -0.08, 'spine')
   }
+  if (type === 'ranger' || type === 'seer') {
+    for (const s of [-1, 1]) {
+      add('lock' + s, s * 0.045, 0.89, 0.06, 'head')
+      add('tip' + s, s * 0.05, 0.818, 0.08, 'lock' + s)
+    }
+  }
   // Garran clasps both hands around a single hilt. Move them together.
   if (type === 'guard') add('grip', 0, 0.744, 0, 'spine')
   if (wolf || dragon) add('tail', 0, 0.48, -0.36, 'hips')

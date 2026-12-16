@@ -33,7 +33,7 @@ export function atelier(geo, joints) {
     layer.w.push(1 - t, t, 0, 0)
   }
   function grid(cols, rows, sample, color, wrap = false) {
-    if (!layers.has(kind)) layers.set(kind, { p: [], indices: [], colors: [], j: [], w: [] })
+    if (!layers.has(kind)) layers.set(kind, { p: [], uv: [], indices: [], colors: [], j: [], w: [] })
     const layer = layers.get(kind),
       stride = wrap ? cols : cols + 1
     const first = layer.p.length / 3
@@ -44,6 +44,7 @@ export function atelier(geo, joints) {
         const point = sample(u, v)
         const [tint, strength] = typeof color === 'number' ? [color] : color(u, v, point)
         vertex(layer, point, tint, strength)
+        if (kind === 'hair') layer.uv.push(u, v)
         if (j === rows || i === cols) continue
         const a = first + j * stride + i,
           b = first + j * stride + ((i + 1) % stride)
@@ -77,7 +78,7 @@ export function atelier(geo, joints) {
           .toArray()
       },
       color,
-      true,
+      kind !== 'hair',
     )
   }
   function oval([x, y, z], [w, h, d], c, tilt = 0, m = 10, n = 6) {
@@ -106,7 +107,24 @@ export function atelier(geo, joints) {
     oval([x, y, z], [size * 1.35, size * (facet + 0.32), size * 0.69], bronze, 0, 8, 4)
     oval([x, y, z + size * 0.22], [size * 1.18, size * (facet + 0.15), size * 0.75], pale, 0, 8, 4)
     use(a, 'gem')
-    oval([x, y, z + size * 0.5], [size * 0.91, size * facet, size * 0.82], (u, v) => [c, 0.55 + v], 0, 6, 3)
+    // A cut stone has a raised table and alternating pavilion facets.
+    const rings = [
+      [0, 0.25],
+      [0.92, 0.47],
+      [1, 0.64],
+      [0.58, 1.14],
+      [0, 1.18],
+    ]
+    grid(
+      10,
+      4,
+      (u, v) => {
+        const [r, h] = rings[Math.round(v * 4)]
+        return [x + size * 0.94 * r * sin(u * tau), y + size * facet * r * cos(u * tau), z + size * h]
+      },
+      (u, v) => [c, v === 1 ? 1.55 : 0.36 + 0.51 * v + 0.26 * cos(5 * tau * u) + 0.18 * Math.sin(u * tau)],
+      true,
+    )
     use(a)
   }
   function lit(color) {
