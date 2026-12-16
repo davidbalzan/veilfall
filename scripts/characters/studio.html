@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/crest.svg" />
+    <title>Veilfall · Character study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #ffefcf;
+        background: #070c12;
+        overflow: hidden;
+        font-family: Alegreya, serif;
+      }
+      main {
+        width: 100vw;
+        height: 100dvh;
+        background: radial-gradient(ellipse at 50% 42%, #30535a 0%, #152a32 28%, #09131d 58%, #070b10 78%);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: 5vw;
+        right: 5vw;
+        pointer-events: none;
+      }
+      header {
+        top: 6vh;
+      }
+      footer {
+        bottom: 5vh;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      aside {
+        position: absolute;
+        right: 5vw;
+        top: 6vh;
+        display: flex;
+        gap: 12px;
+      }
+      h1,
+      small,
+      button {
+        font-family: Cinzel, serif;
+      }
+      h1 {
+        font-size: clamp(22px, 3.8vw, 60px);
+        margin: 7px 0 0;
+        font-weight: 600;
+        line-height: 1.16;
+        max-width: 31vw;
+      }
+      small {
+        font-size: 13px;
+        font-weight: 700;
+        color: #e6bc76;
+        letter-spacing: 0.23em;
+      }
+      p {
+        margin: 4px 0;
+        font-size: 21px;
+        color: #a6c9c8;
+      }
+      button,
+      a {
+        color: inherit;
+        pointer-events: auto;
+      }
+      button {
+        background: #09141cdc;
+        border: 1px solid #9a814b80;
+        padding: 10px 16px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button[aria-pressed='true'],
+      button:hover {
+        border-color: #e7bd77;
+        background: #263333;
+        color: #ffdb97;
+      }
+      nav {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      output {
+        color: #d8b274;
+        min-width: 74px;
+        text-align: center;
+        font-size: 18px;
+      }
+      a {
+        text-decoration: none;
+        margin-left: 12px;
+        font-size: 17px;
+      }
+      @media (max-width: 750px) {
+        header {
+          top: 3vh;
+        }
+        h1 {
+          max-width: 68vw;
+        }
+        aside {
+          top: 3vh;
+          flex-direction: column;
+          gap: 6px;
+        }
+        small {
+          font-size: 10px;
+        }
+        p {
+          font-size: 16px;
+        }
+        button {
+          padding: 9px 10px;
+          font-size: 11px;
+        }
+        footer {
+          bottom: 3vh;
+          flex-direction: column;
+          gap: 7px;
+        }
+        output {
+          min-width: 58px;
+        }
+        a {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main><canvas aria-label="Animated 3D model. Drag to turn, scroll to zoom."></canvas></main>
+    <header>
+      <small>Veilfall &nbsp; ◆ &nbsp; The cast</small>
+      <h1>Loading…</h1>
+      <p></p>
+    </header>
+    <aside><button id="detail">Detail</button><button id="play">Pause</button></aside>
+    <footer>
+      <nav>
+        <button id="prev" aria-label="Previous character">❮</button><output></output
+        ><button id="next" aria-label="Next character">❯</button><a href="/">Return to game</a>
+      </nav>
+      <nav>
+        <button data-pose="idle">Idle</button><button data-pose="walk">Walk</button
+        ><button data-pose="action">Action</button><button data-pose="react">React</button>
+      </nav>
+    </footer>
+    <script type="module" src="./studio.mjs"></script>
+  </body>
+</html>

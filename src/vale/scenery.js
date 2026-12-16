@@ -3,6 +3,8 @@ import { landmarks } from './landmarks.js'
 import { flame as makeFire } from './fire.js'
 import * as T from 'three'
 import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js'
+import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { terrainFor, centerX, centerZ, step } from './landscape.js'
@@ -18,7 +20,7 @@ export function worldPoint(map, p, y = 0) {
     z = centerZ(map, p)
   return new T.Vector3(x, terrainFor(map).surface(x, z) + y, z)
 }
-const gltf = new GLTFLoader(),
+const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
   texture = new T.TextureLoader()
 const cache = new Map()
 export function load(key) {
@@ -110,6 +112,26 @@ export function glow(parent, color, size, x, y, z, opacity = 1) {
   return sprite
 }
 export function model(parent, source, x, y, z, height, angle = 0, cast = true) {
+  // The cast is authored in units of standing height. Center each figure on its hips.
+  // Headpieces and cloth should never change the placement or scale of a figure.
+  if (source.userData.character) {
+    const figure = cloneRig(source)
+    const skeleton = figure.getObjectByProperty('isSkinnedMesh', true).skeleton
+    figure.position.x = -skeleton.getBoneByName('hips').position.x
+    figure.traverse((m) => {
+      if (!m.isSkinnedMesh) return
+      m.castShadow = cast
+      m.receiveShadow = true
+      m.skeleton = skeleton
+    })
+    const pivot = new T.Group()
+    pivot.add(figure)
+    pivot.position.set(x, y, z)
+    pivot.rotation.y = angle
+    pivot.scale.setScalar(height)
+    parent.add(pivot)
+    return pivot
+  }
   const holder = new T.Group(),
     clone = source.clone()
   const b = new T.Box3().setFromObject(clone),

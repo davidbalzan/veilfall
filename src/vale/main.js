@@ -1026,7 +1026,8 @@ const title = titleScreen({
     panel(
       'Credits',
       `<h3>Veilfall</h3><p>David Balzan</p>
-      <h3>Art &amp; sound</h3><p>3D models by Mint · Materials by Poly Haven<br>Illustrations generated with ImageGen<br>Narration and effects by <a href="https://elevenlabs.io/" target="_blank" rel="noopener">ElevenLabs</a></p>
+      <h3>Art &amp; sound</h3><p>Base models by Mint · Materials by Poly Haven<br>Illustrations generated with ImageGen<br>Narration and effects by <a href="https://elevenlabs.io/" target="_blank" rel="noopener">ElevenLabs</a></p>
+      <p><a href="/scripts/characters/studio.html" target="_blank" rel="noopener">Character studio</a> · <a href="/previews/hero-motion.mp4" target="_blank" rel="noopener">Watch the heroes</a></p>
       ${audio.hasTheme ? '<h3>Main theme</h3><p>Those We Have Forgotten · Suno</p>' : ''}
       ${audio.hasValeTheme ? '<h3>Exploration theme</h3><p>The Hollow Vale · Suno</p>' : ''}
       <h3>Built with</h3><p>Three.js · Lucide · Alegreya · Cinzel</p>

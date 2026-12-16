@@ -1,4 +1,4 @@
-# Veilfall 0.5.2 playtest release
+# Veilfall 0.5.3 playtest release
 
 ## Running or hosting
 

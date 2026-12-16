@@ -1,10 +1,14 @@
-# Veilfall · 0.5.2
+# Veilfall · 0.5.3
 
 A single-player, turn-based 3D tabletop campaign for WebGL 2 browsers. Three heroes cross the Hollow Vale, the White March, and the Cinder Throne in 18 main battles. The first act has eight optional encounters, including the Reedford patrol. All 3D models, materials, lights, fonts and effects run locally.
 
 [Play the campaign](https://veilfall.davidbalzan.com/) · [Watch a tabletop roll](previews/tabletop.mp4) · [Release guide](docs/RELEASE.md) · [Changelog](CHANGELOG.md) · [Contributor guide](CONTRIBUTING.md)
 
 [Draft product requirements](./PRD.md) · [PDF edition](./Veilfall-PRD.pdf)
+
+[Explore the character studio](https://veilfall.davidbalzan.com/scripts/characters/studio) · [Watch the heroes](https://veilfall.davidbalzan.com/previews/hero-motion.mp4)
+
+![Aelira, Garran and Lyra in their campaign attire](previews/fellowship.png)
 
 ## Start
 
@@ -82,7 +86,7 @@ The square movement grid sits beneath a continuous landscape. Select **Move** to
 
 Click or tap the minimap to jump to a tile. Drag to orbit, scroll or pinch to zoom, and right-drag or Shift-drag to pan. The camera controls on the right switch to an overhead view, focus on the selected miniature, or restore the starting view. Use number keys 1–5 for commands, H to cycle heroes, Tab to move focus, Space to end the turn and Escape to clear targeting.
 
-Use the eye icon to watch a selected hero up close. **Settings → Animations** enables idle poses, strides, spellcasting, attacks and hit reactions. New players start with animations off if the browser requests reduced motion.
+Use the eye icon to watch a selected hero up close. [See the three heroes in motion](previews/hero-motion.mp4). Aelira and Lyra glance around and change expression as they cast. Garran dips his helmet and shifts his shoulders to brace. **Settings → Animations** controls idle poses, expressions, strides, spellcasting, attacks and hit reactions. New players start with animations off if the browser requests reduced motion.
 
 ## Development
 
@@ -95,5 +99,5 @@ Use the eye icon to watch a selected hero up close. **Settings → Animations** 
 - `npm run test:files` and `npm run test:quest` isolate the save and Reedford browser checks. Set `VEILFALL_CHROME=1` to run the 3D suites on installed Google Chrome with GPU acceleration. The default uses Playwright Chromium with software WebGL support.
 - `npm run check:encounter` checks the story and eight encounters across 192 generated layouts each. See [Writing a Vale adventure](docs/ADVENTURES.md) to create a conversation and follow-up battle. See [Contributing](CONTRIBUTING.md) to try a different encounter.
 - [World generation](src/vale/expanse.js) defines the landscape, sites and active window. [Regions](src/vale/regions.js) creates and disposes terrain and scenery. [Travel](src/vale/travel.js) handles overland controls, camera, map and party.
-- [Campaign rules](src/vale/campaign.js) contain the encounters, AI, movement and progression. [Board](src/vale/board.js) handles camera, selection and animation. [Terrain](src/vale/terrain.js) builds the seeded battlefields. [Landscape](src/vale/landscape.js) generates the slopes, shorelines and paths. [Scenery](src/vale/scenery.js) assembles the environments. [Rig](src/vale/rig.js) binds skeletons and computes poses for the character meshes. [UI](src/vale/main.js) handles saves, turns and controls.
+- [Campaign rules](src/vale/campaign.js) contain the encounters, AI, movement and progression. [Board](src/vale/board.js) handles camera, selection and animation. [Terrain](src/vale/terrain.js) builds the seeded battlefields. [Landscape](src/vale/landscape.js) generates the slopes, shorelines and paths. [Scenery](src/vale/scenery.js) assembles the environments. [Rig](src/vale/rig.js) poses the skeletons embedded in all eleven [character models](scripts/characters/README.md). [UI](src/vale/main.js) handles saves, turns and controls.
 - [3D asset credits](ASSETS.md) list the sources for the models and materials. The original prototype has its own [notes and rules credits](CLASSIC.md).

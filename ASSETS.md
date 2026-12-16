@@ -2,7 +2,7 @@
 
 ## Mint
 
-These [CC0](https://creativecommons.org/publicdomain/zero/1.0/) GLBs are local to the game. Textures were resized for browser rendering. Character portraits are renders of the same meshes. The game builds skeletons and calculates skin weights at runtime for all 11 characters. The procedural animations use these rigs. Meshoptimizer, bundled with Three.js, reduces the triangle count of repeated scenery.
+These [CC0](https://creativecommons.org/publicdomain/zero/1.0/) GLBs are local to the game. The eleven character GLBs use Mint base meshes with new facial geometry, costume pieces, crests and creature details. The [character tools](scripts/characters/README.md) bake skeletons, skin weights, material detail and contact shading into the models. The portraits are renders of the same models. Three.js uses Meshoptimizer to decode the characters and simplify repeated scenery.
 
 - [ranger.glb](https://mint.gg/free-3d-models/female-elf-warrior)
 - [guard.glb](https://mint.gg/free-3d-models/armored-fantasy-knight)

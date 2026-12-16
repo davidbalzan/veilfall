@@ -166,7 +166,11 @@ try {
   const hp = await target.getAttribute('aria-label')
   await page.keyboard.press('Enter')
   for (const name of ['roll', 'glow', 'lift', 'result']) {
-    await page.waitForSelector('.cast[data-phase="' + name + '"]', { state: 'attached' })
+    // The glow lasts only 360 ms. Check every frame so selector polling
+    // cannot skip it between retries.
+    await page.waitForFunction((phase) => document.querySelector('.cast')?.dataset.phase === phase, name, {
+      polling: 'raf',
+    })
     assert.equal(await target.getAttribute('aria-label'), hp)
     assert.equal(await page.locator('.float').count(), 0)
   }

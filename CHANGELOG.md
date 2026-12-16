@@ -1,5 +1,11 @@
 # Veilfall releases
 
+## 0.5.3 · 16 December 2026 · The cast
+
+- Rebuilt all eleven miniatures with articulated skeletons, detailed costumes and new material finishes. The party portraits now use the same models you see on the board.
+- Aelira and Lyra blink and change expression during combat. Garran shifts his shoulders and lowers his helmet when he braces.
+- Open **Credits → Character studio** to turn a figure, inspect its details or pause a reaction. The studio respects reduced motion.
+
 ## 0.5.2 · 15 December 2026 · Music of the Vale
 
 - The hosted game plays *Those We Have Forgotten* at the title screen and *The Hollow Vale* during exploration in the Vale.
